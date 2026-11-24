@@ -78,6 +78,7 @@ if ( ! function_exists( 'wcusage_mail' ) ) {
      * - direct_link_admin, direct_link_accepted, direct_link_declined.
      * - mla_invite, mla_sub_referral, mla_sub_signup, mla_sub_registration.
      * - reward_earned, affiliate_report, newsletter, newsletter_test.
+     * - email_test: a test sent from an Email Customizer in the settings.
      *
      * @param array  $args {
      *     @type string|string[] $to          Recipient(s).

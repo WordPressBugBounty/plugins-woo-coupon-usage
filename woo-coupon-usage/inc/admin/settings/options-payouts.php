@@ -95,7 +95,7 @@ function wcusage_field_cb_payouts( $args ) {
       <br/>
 
       <!-- How much unpaid commission must be earned before the affiliate can request a payout. -->
-      <?php wcusage_setting_number_option('wcusage_field_payout_threshold', '0', esc_html__( 'Payment Threshold', 'woo-coupon-usage' ), '0px', 1, esc_html__( 'How much "unpaid commission" must be earned/available, before the affiliate can request a payout.', 'woo-coupon-usage' ), wcusage_get_currency_symbol()); ?>
+      <?php wcusage_setting_number_option('wcusage_field_payout_threshold', '0', esc_html__( 'Payment Threshold', 'woo-coupon-usage' ), '0px', 1, esc_html__( 'How much "unpaid commission" must be earned/available, before the affiliate can request a payout.', 'woo-coupon-usage' ) . ' ' . esc_html__( 'Each payout method can also have its own threshold, in its settings below. This one is used for methods that do not.', 'woo-coupon-usage' ), wcusage_get_currency_symbol()); ?>
 
   		<br/>
 
@@ -688,6 +688,11 @@ function wcusage_field_cb_payouts( $args ) {
 
         <br/>
 
+        <!-- Payment Threshold for this method -->
+        <?php wcusage_setting_payout_method_threshold( 'custom1' ); ?>
+
+        <br/>
+
         <!-- User Role -->
         <?php do_action('wcusage_hook_payouts_user_role_select', 'wcusage_field_tr_payouts_paypal_role'); ?>
 
@@ -730,6 +735,11 @@ function wcusage_field_cb_payouts( $args ) {
           <?php wcusage_setting_text_option('wcusage_field_tr_payouts_paypal2', 'Payment Details', esc_html__( 'Payment Details Field Label', 'woo-coupon-usage' ), '40px'); ?>
 
         </span>
+
+        <br/>
+
+        <!-- Payment Threshold for this method -->
+        <?php wcusage_setting_payout_method_threshold( 'custom2' ); ?>
 
         <br/>
 
@@ -832,6 +842,11 @@ function wcusage_field_cb_payouts( $args ) {
           }
         });
         </script>
+
+        <!-- Payment Threshold for this method -->
+        <?php wcusage_setting_payout_method_threshold( 'banktransfer' ); ?>
+
+        <br/>
 
         <!-- User Role -->
         <?php do_action('wcusage_hook_payouts_user_role_select', 'wcusage_field_tr_payouts_banktransfer_role'); ?>
@@ -936,6 +951,11 @@ function wcusage_field_cb_payouts( $args ) {
 
         <div style="clear: both;"></div>
         
+        <!-- Payment Threshold for this method -->
+        <?php wcusage_setting_payout_method_threshold( 'paypalapi' ); ?>
+
+        <br/>
+
         <!-- User Role -->
         <?php do_action('wcusage_hook_payouts_user_role_select', 'wcusage_field_tr_payouts_paypalapi_role'); ?>
 
@@ -1039,6 +1059,11 @@ function wcusage_field_cb_payouts( $args ) {
         </span>
 
         <div style="clear: both;"></div>
+
+        <!-- Payment Threshold for this method -->
+        <?php wcusage_setting_payout_method_threshold( 'stripeapi' ); ?>
+
+        <br/>
 
         <!-- User Role -->
         <?php do_action('wcusage_hook_payouts_user_role_select', 'wcusage_field_tr_payouts_stripeapi_role'); ?>
@@ -1161,6 +1186,11 @@ function wcusage_field_cb_payouts( $args ) {
           <?php wcusage_setting_text_option('wcusage_field_tr_payouts_wisebank_info', 'Please enter your bank account details in the individual fields below. We will create a recipient account and process the payout via Wise. Required fields are marked with an asterisk (*).', esc_html__( 'Payment Method Information', 'woo-coupon-usage' ), '0px', esc_html__( 'Custom information/text shown when payment method is selected (in the dashboard settings).', 'woo-coupon-usage' )); ?>
 
           <div style="margin-left: -40px;">
+          <!-- Payment Threshold for this method -->
+          <?php wcusage_setting_payout_method_threshold( 'wisebank' ); ?>
+
+          <br/>
+
           <!-- User Role -->
           <?php do_action('wcusage_hook_payouts_user_role_select', 'wcusage_field_tr_payouts_wisebank_role'); ?>
           </div>
@@ -1614,6 +1644,11 @@ function wcusage_field_cb_payouts( $args ) {
 
         </span>
 
+        <!-- Payment Threshold for this method -->
+        <?php wcusage_setting_payout_method_threshold( 'credit' ); ?>
+
+        <br/>
+
         <!-- User Role -->
         <?php do_action('wcusage_hook_payouts_user_role_select', 'wcusage_field_tr_payouts_storecredit_role'); ?>
 
@@ -1691,6 +1726,40 @@ function wcusage_field_cb_payouts( $args ) {
 	</div>
 
  <?php
+}
+
+/**
+ * "Payment Threshold" field in a payout method's settings.
+ *
+ * Empty means the method uses the default Payment Threshold, which is shown as
+ * the placeholder; "0" means affiliates using this method have no threshold.
+ *
+ * @param string $method Payout method key, as in wcusage_get_payout_threshold().
+ */
+if ( ! function_exists( 'wcusage_setting_payout_method_threshold' ) ) {
+  function wcusage_setting_payout_method_threshold( $method ) {
+    $name    = 'wcusage_field_payout_threshold_' . sanitize_key( $method );
+    $value   = wcusage_get_setting_value( $name, '' );
+    $default = wcusage_get_setting_value( 'wcusage_field_payout_threshold', '0' );
+    $default = ( '' === $default || ! is_numeric( $default ) ) ? '0' : $default;
+    $symbol  = html_entity_decode( (string) wcusage_get_currency_symbol(), ENT_QUOTES, 'UTF-8' );
+    $tooltip = sprintf(
+      /* translators: %s: the default payment threshold, with currency */
+      esc_html__( 'How much "unpaid commission" an affiliate using this payout method needs before they can request a payout. Leave empty to use the default "Payment Threshold" (currently %s), or enter 0 for no threshold.', 'woo-coupon-usage' ),
+      wp_strip_all_tags( wcusage_format_price( $default ) )
+    );
+    ?>
+    <p style="margin-left: 40px;">
+      <strong><?php echo esc_html__( 'Payment Threshold', 'woo-coupon-usage' ); ?></strong><?php echo wcusage_setting_info_icon( $tooltip ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper ?><br/>
+      <span class="wcu-input-affix">
+        <?php if ( '' !== $symbol ) { ?><span class="wcu-input-affix__unit" aria-hidden="true"><?php echo esc_html( $symbol ); ?></span><?php } ?>
+        <input type="number" min="0" step="0.01" value="<?php echo esc_attr( $value ); ?>"
+        placeholder="<?php echo esc_attr( $default ); ?>"
+        id="<?php echo esc_attr( $name ); ?>" name="wcusage_options[<?php echo esc_attr( $name ); ?>]">
+      </span>
+    </p>
+    <?php
+  }
 }
 
 /*

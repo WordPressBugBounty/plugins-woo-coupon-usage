@@ -860,3 +860,43 @@ if ( ! function_exists( 'wcusage_api_rate_limit_check' ) ) {
 	}
 	add_filter( 'rest_request_before_callbacks', 'wcusage_api_rate_limit_check', 10, 3 );
 }
+
+if ( ! function_exists( 'wcusage_api_refuse_suspended_affiliates' ) ) {
+	/**
+	 * Refuse plugin REST routes to suspended affiliates.
+	 *
+	 * Suspension takes away the affiliate dashboard, and every v2 route an
+	 * affiliate can use reads or acts on the same data - including
+	 * POST /payouts, which would otherwise let a suspended affiliate request
+	 * their balance. Admins are never refused. The public OpenAPI description
+	 * is left alone.
+	 *
+	 * @param mixed           $response Result the server would send so far.
+	 * @param array           $handler  Route handler.
+	 * @param WP_REST_Request $request  Current request.
+	 *
+	 * @return mixed WP_Error for a suspended affiliate, otherwise $response unchanged.
+	 */
+	function wcusage_api_refuse_suspended_affiliates( $response, $handler, $request ) {
+
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		$route = $request->get_route();
+		if ( 0 !== strpos( $route, '/wcusage/v2' ) && 0 !== strpos( $route, '/woo-coupon-usage/v1' ) ) {
+			return $response;
+		}
+		if ( 0 === strpos( $route, '/wcusage/v2/openapi' ) ) {
+			return $response;
+		}
+
+		$user_id = get_current_user_id();
+		if ( $user_id && function_exists( 'wcusage_dashboard_access_suspended' ) && wcusage_dashboard_access_suspended( $user_id ) ) {
+			return wcusage_api_error( 'affiliate_suspended', __( 'Your affiliate account is suspended.', 'woo-coupon-usage' ), 403 );
+		}
+
+		return $response;
+	}
+	add_filter( 'rest_request_before_callbacks', 'wcusage_api_refuse_suspended_affiliates', 20, 3 );
+}

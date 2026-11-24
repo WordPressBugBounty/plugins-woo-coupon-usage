@@ -101,6 +101,9 @@ if( !function_exists( 'wcusage_custom_styles' ) ) {
   			.wcusage-info-box::before {
   				color: <?php echo esc_html($wcusage_color_stats_icon); ?> !important;
   			}
+  			.wcusage-coupon-expiry--active {
+  				--wcu-expiry-tone: <?php echo esc_html($wcusage_color_stats_icon); ?>;
+  			}
   		<?php } ?>
   		<?php if($wcusage_field_bonuses_enable) { ?>
   			<?php // Bonuses colours: only override the stylesheet defaults when a custom colour is chosen,

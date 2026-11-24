@@ -13,6 +13,46 @@ if ( !defined( 'ABSPATH' ) ) {
  * @return mixed
  *
  */
+/**
+ * The coupon's expiry date, as a bar under the "Coupon Info" boxes.
+ *
+ * Nothing for a coupon without an expiry date. The bar is amber in the last 7 days
+ * and red once the coupon has expired. WooCommerce ends a coupon at the start of its
+ * expiry date, which is the date shown here, as on the coupon's edit screen.
+ *
+ * @param int $coupon_id
+ * @return string HTML
+ */
+if ( !function_exists( 'wcusage_dashboard_coupon_expiry_notice' ) ) {
+    function wcusage_dashboard_coupon_expiry_notice(  $coupon_id  ) {
+        $coupon_id = absint( $coupon_id );
+        if ( !$coupon_id || !class_exists( 'WC_Coupon' ) ) {
+            return '';
+        }
+        $coupon = new WC_Coupon($coupon_id);
+        $expires = $coupon->get_date_expires();
+        if ( !$expires ) {
+            return '';
+        }
+        $now = time();
+        $ends = $expires->getTimestamp();
+        $date = '<strong>' . esc_html( wc_format_datetime( $expires ) ) . '</strong>';
+        if ( $ends <= $now ) {
+            $state = 'expired';
+            /* translators: %s: the expiry date */
+            $text = sprintf( esc_html__( 'This coupon expired on %s', 'woo-coupon-usage' ), $date );
+            $badge = esc_html__( 'Expired', 'woo-coupon-usage' );
+        } else {
+            $state = ( $ends - $now <= 7 * DAY_IN_SECONDS ? 'soon' : 'active' );
+            /* translators: %s: the expiry date */
+            $text = sprintf( esc_html__( 'This coupon expires on %s', 'woo-coupon-usage' ), $date );
+            /* translators: %s: time until the coupon expires, e.g. "5 days" */
+            $badge = sprintf( esc_html__( '%s left', 'woo-coupon-usage' ), esc_html( human_time_diff( $now, $ends ) ) );
+        }
+        return '<div class="wcusage-coupon-expiry wcusage-coupon-expiry--' . esc_attr( $state ) . '">' . '<span class="wcusage-coupon-expiry-icon fas fa-calendar-alt" aria-hidden="true"></span>' . '<span class="wcusage-coupon-expiry-text">' . $text . '</span>' . '<span class="wcusage-coupon-expiry-badge">' . $badge . '</span>' . '</div>';
+    }
+
+}
 if ( !function_exists( 'wcusage_tab_statistics' ) ) {
     function wcusage_tab_statistics(
         $postid,
@@ -321,6 +361,11 @@ if ( !function_exists( 'wcusage_tab_statistics' ) ) {
                                 echo '<span class="wcu-total-commission-text" style="' . esc_attr( $commissionthisstyles ) . '">' . wp_kses_post( $combined_commission ) . "</span> ";
                                 echo "</p>";
                                 echo '</div>';
+                            }
+                            // Expiry date, when switched on and the coupon has one.
+                            if ( wcusage_get_setting_value( 'wcusage_field_statistics_coupon_expiry', '0' ) ) {
+                                echo wcusage_dashboard_coupon_expiry_notice( $postid );
+                                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
                             }
                         }
                         break;

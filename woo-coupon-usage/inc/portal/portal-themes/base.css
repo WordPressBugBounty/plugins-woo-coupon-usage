@@ -492,6 +492,55 @@ body.wcu-portal-themed .wcusage-info-box .wcusage-num-pos i {
     color: var(--pt-positive) !important;
 }
 
+/* Coupon expiry date under the "Coupon Info" boxes: a panel like the boxes, tinted
+   amber in the last 7 days and red once expired. */
+body.wcu-portal-themed .wcusage-coupon-expiry {
+    --pt-tone: var(--pt-muted);
+    /* Floated at full width like the boxes above it: a cleared block would lose its
+       top margin to the clearance and sit flush against them. */
+    float: left;
+    clear: both;
+    width: 100%;
+    margin: var(--pt-box-gap) 0 0;
+    padding: 14px 18px;
+    background: var(--pt-box-bg);
+    color: var(--pt-text);
+    border: 1px solid var(--pt-box-border);
+    border-radius: var(--pt-radius-sm);
+    box-shadow: none;
+    font-size: 14px;
+}
+
+body.wcu-portal-themed .wcusage-coupon-expiry-icon {
+    font-size: 17px;
+    color: var(--wcu-stats-icon);
+}
+
+body.wcu-portal-themed.dark-mode .wcusage-coupon-expiry-icon {
+    color: color-mix(in srgb, var(--wcu-stats-icon) 60%, #ffffff);
+}
+
+body.wcu-portal-themed .wcusage-coupon-expiry-badge {
+    padding: 2px 9px;
+    background: color-mix(in srgb, var(--pt-tone) 11%, transparent);
+    color: var(--pt-tone);
+    font-size: 12px;
+}
+
+body.wcu-portal-themed .wcusage-coupon-expiry--soon { --pt-tone: var(--pt-warn); }
+body.wcu-portal-themed .wcusage-coupon-expiry--expired { --pt-tone: var(--pt-bad); }
+
+body.wcu-portal-themed .wcusage-coupon-expiry--soon,
+body.wcu-portal-themed .wcusage-coupon-expiry--expired {
+    background: color-mix(in srgb, var(--pt-tone) 5%, var(--pt-box-bg));
+    border-color: color-mix(in srgb, var(--pt-tone) 35%, var(--pt-box-border));
+}
+
+body.wcu-portal-themed .wcusage-coupon-expiry--soon .wcusage-coupon-expiry-icon,
+body.wcu-portal-themed .wcusage-coupon-expiry--expired .wcusage-coupon-expiry-icon {
+    color: var(--pt-tone);
+}
+
 /* =========================================================================
  * Period switcher (All-time / This Month / Last Month)
  * ========================================================================= */

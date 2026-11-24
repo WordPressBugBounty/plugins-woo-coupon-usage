@@ -149,7 +149,8 @@ body.wcu-portal-theme-modern :is(.portal-tabcontent > .wcutabcontent, .wcutabcon
 
 /* ---------- Statistic boxes: soft rounded tiles ---------- */
 
-body.wcu-portal-theme-modern .wcusage-info-box {
+body.wcu-portal-theme-modern .wcusage-info-box,
+body.wcu-portal-theme-modern .wcusage-coupon-expiry {
     border-radius: 12px;
 }
 

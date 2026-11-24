@@ -381,6 +381,33 @@
     color: #e0e0e0 !important;
 }
 
+.wcu-dash-coupon-area.wcu-dark-mode .wcusage-coupon-expiry {
+    background: #2d2d2d !important;
+    border-color: #404040 !important;
+    border-inline-start-color: var(--wcu-expiry-tone) !important;
+    color: #e0e0e0 !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important;
+}
+
+.wcu-dash-coupon-area.wcu-dark-mode .wcusage-coupon-expiry-icon {
+    color: var(--wcu-expiry-tone) !important;
+}
+
+.wcu-dash-coupon-area.wcu-dark-mode .wcusage-coupon-expiry-badge {
+    background: #3a3a3a;
+    color: #e0e0e0;
+}
+
+.wcu-dash-coupon-area.wcu-dark-mode .wcusage-coupon-expiry--soon .wcusage-coupon-expiry-badge {
+    background: rgba(217, 119, 6, 0.22);
+    color: #fbbf24;
+}
+
+.wcu-dash-coupon-area.wcu-dark-mode .wcusage-coupon-expiry--expired .wcusage-coupon-expiry-badge {
+    background: rgba(220, 38, 38, 0.22);
+    color: #f87171;
+}
+
 .wcu-dash-coupon-area.wcu-dark-mode .wcusage-orders-status-totals {
     color: #ccc !important;
 }

@@ -136,6 +136,10 @@ body.wcu-portal-theme-canvas #wcu1 .wcusage-tab-section:first-child {
 
 /* ---------- Statistic tiles ---------- */
 
+body.wcu-portal-theme-canvas .wcusage-coupon-expiry {
+    border-radius: 12px;
+}
+
 body.wcu-portal-theme-canvas .wcusage-info-box {
     border-radius: 12px;
     transition: background 0.15s ease;

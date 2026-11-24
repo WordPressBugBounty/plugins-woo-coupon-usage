@@ -1183,8 +1183,11 @@ if ( !function_exists( 'wcusage_options_page_html' ) ) {
 
     <?php 
         // Output if refresh stats link clicked
+        // Needs a nonce: as a plain link, another site could make an admin's browser
+        // load it and force every dashboard's statistics to be recalculated. The
+        // Settings page's "Refresh all data" button (options-debug.php) is the usual way.
         if ( isset( $_GET['refreshstats'] ) ) {
-            if ( $_GET['refreshstats'] ) {
+            if ( $_GET['refreshstats'] && isset( $_GET['_wpnonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'wcusage_refreshstats' ) ) {
                 $option_group = get_option( 'wcusage_options' );
                 $option_group['wcusage_refresh_date'] = time();
                 update_option( 'wcusage_options', $option_group );
@@ -1436,8 +1439,8 @@ if ( !function_exists( 'wcusage_options_page_html' ) ) {
           <?php 
                 // Black Friday Deal
                 $todayDate = strtotime( 'now' );
-                $dealDateBegin = strtotime( '15-11-2025' );
-                $dealDateEnd = strtotime( '30-11-2025' );
+                $dealDateBegin = strtotime( '15-11-2026' );
+                $dealDateEnd = strtotime( '02-12-2026 23:59:59' );
                 if ( $todayDate >= $dealDateBegin && $todayDate <= $dealDateEnd ) {
                     $specialsale = true;
                 } else {
@@ -1457,7 +1460,7 @@ if ( !function_exists( 'wcusage_options_page_html' ) ) {
                     echo esc_html__( 'Black Friday - 30% discount!', 'woo-coupon-usage' );
                     ?><br/><?php 
                     echo esc_html__( 'Use code:', 'woo-coupon-usage' );
-                    ?> BF2025</p>
+                    ?> BF2026</p>
           <?php 
                 }
                 ?>
@@ -2177,6 +2180,8 @@ if ( !function_exists( 'wcusage_enqueue_general_settings_assets' ) ) {
                 'portal'          => __( 'Affiliate Portal', 'woo-coupon-usage' ),
                 'couponInfo'      => __( 'Coupon Info', 'woo-coupon-usage' ),
                 'totalUsage'      => __( 'Total Usage', 'woo-coupon-usage' ),
+                'expiresOn'       => __( 'This coupon expires on %s', 'woo-coupon-usage' ),
+                'expiryLeft'      => sprintf( __( '%s left', 'woo-coupon-usage' ), human_time_diff( 0, 30 * DAY_IN_SECONDS ) ),
                 'discount'        => __( 'Discount', 'woo-coupon-usage' ),
                 'commission'      => __( 'Commission', 'woo-coupon-usage' ),
                 'allTime'         => __( 'All-time', 'woo-coupon-usage' ),

@@ -1206,6 +1206,74 @@ form.wcu_payout_button {
 	background: #f9f9f9;
 }
 
+/* Coupon expiry date, under the "Coupon Info" boxes (optional). Amber in the last
+   7 days, red once expired. */
+.wcusage-coupon-expiry {
+	--wcu-expiry-tone: #bebebe;
+	clear: both;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	width: 99%;
+	margin: 0.5%;
+	padding: 14px 18px;
+	box-sizing: border-box;
+	background: linear-gradient(#fefefe, #fff);
+	color: #333;
+	border: 1px solid #e0e0e0;
+	border-inline-start: 4px solid var(--wcu-expiry-tone);
+	border-radius: 5px;
+	box-shadow: 0px 0px 2px #dbdada;
+	font-size: 15px;
+	line-height: 1.4;
+}
+
+.wcusage-coupon-expiry-icon {
+	flex: none;
+	width: 22px;
+	font-size: 18px;
+	text-align: center;
+	color: var(--wcu-expiry-tone);
+}
+
+/* Takes the room left between the icon and the badge, so on a phone the date wraps
+   within it rather than pushing the icon and badge onto lines of their own. */
+.wcusage-coupon-expiry-text {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.wcusage-coupon-expiry-badge {
+	flex: none;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: #f1f1f1;
+	color: #555;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 18px;
+	white-space: nowrap;
+}
+
+.wcusage-coupon-expiry--soon {
+	--wcu-expiry-tone: #d97706;
+}
+
+.wcusage-coupon-expiry--soon .wcusage-coupon-expiry-badge {
+	background: #fef3c7;
+	color: #92400e;
+}
+
+.wcusage-coupon-expiry--expired {
+	--wcu-expiry-tone: #dc2626;
+}
+
+.wcusage-coupon-expiry--expired .wcusage-coupon-expiry-badge {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
 .wcusage-info-box p {
 	margin: 8px 0 !important;
 	padding: 0 !important;

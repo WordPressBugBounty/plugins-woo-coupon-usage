@@ -43,7 +43,7 @@ function wcusage_ajax_submit_registration() {
     $couponcode = ( isset( $_POST['wcu-input-coupon'] ) ? wc_sanitize_coupon_code( $_POST['wcu-input-coupon'] ) : '' );
     $website = ( isset( $_POST['wcu-input-website'] ) ? sanitize_text_field( $_POST['wcu-input-website'] ) : '' );
     $phone = ( isset( $_POST['wcu-input-phone'] ) ? sanitize_text_field( $_POST['wcu-input-phone'] ) : '' );
-    $type = ( isset( $_POST['wcu-input-type'] ) ? sanitize_text_field( $_POST['wcu-input-type'] ) : '' );
+    $type = ( function_exists( 'wcusage_registration_posted_template_type' ) ? wcusage_registration_posted_template_type() : '' );
     $promote = ( isset( $_POST['wcu-input-promote'] ) ? sanitize_text_field( $_POST['wcu-input-promote'] ) : '' );
     $referrer = ( isset( $_POST['wcu-input-referrer'] ) ? sanitize_text_field( $_POST['wcu-input-referrer'] ) : '' );
     $password = ( isset( $_POST['wcu-input-password'] ) ? sanitize_text_field( $_POST['wcu-input-password'] ) : '' );
@@ -216,9 +216,11 @@ function wcusage_ajax_submit_registration() {
             if ( $mla_user && $this_user ) {
                 // A refused assignment means no parent was set, so there is no
                 // sub-affiliate relationship to record or announce. The rest of the
-                // registration still goes ahead - the account itself is fine.
-                $mla_parent_set = true;
-                if ( function_exists( 'wcusage_mla_add_parent_to_user' ) ) {
+                // registration still goes ahead - the account itself is fine. A user
+                // who already has a parent keeps them: an application does not move
+                // an existing sub-affiliate to a new parent.
+                $mla_parent_set = false;
+                if ( function_exists( 'wcusage_mla_add_parent_to_user' ) && empty( get_user_meta( $this_user->ID, 'wcu_ml_affiliate_parents', true ) ) ) {
                     $mla_parent_set = (bool) wcusage_mla_add_parent_to_user( $mla_user->ID, $this_user->ID );
                 }
                 if ( $mla_parent_set ) {

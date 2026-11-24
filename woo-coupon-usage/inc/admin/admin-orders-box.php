@@ -1293,6 +1293,15 @@ if ( !function_exists( 'wcusage_get_order_commission_breakdown' ) ) {
                         $label .= ' x' . (int) $value['number'];
                     }
                     $line_base = ( $before_discount ? ( isset( $value['subtotal'] ) ? (float) $value['subtotal'] : 0 ) : (( isset( $value['total'] ) ? (float) $value['total'] : 0 )) );
+                    // A gift card counted as payment is part of that value, which is
+                    // why it is more than the line total shown on the order.
+                    if ( !$before_discount && !empty( $value['gift_card'] ) && (float) $value['gift_card'] > 0 ) {
+                        $label .= ' ' . sprintf( 
+                            /* translators: %s: amount paid by gift card or store credit */
+                            __( '(incl. %s gift card)', 'woo-coupon-usage' ),
+                            wp_strip_all_tags( wcusage_format_price( (float) $value['gift_card'] ) )
+                         );
+                    }
                     $line_value = wcusage_format_price( $line_commission );
                     if ( $line_base ) {
                         $line_value = '<span class="wcusage-breakdown-base">' . wcusage_format_price( $line_base ) . ' &rarr; </span>' . $line_value;

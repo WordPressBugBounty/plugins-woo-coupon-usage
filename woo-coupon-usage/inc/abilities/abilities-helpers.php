@@ -517,6 +517,11 @@ if ( !function_exists( 'wcusage_abilities_check_permission' ) ) {
             if ( !function_exists( 'wcusage_is_user_affiliate' ) || !wcusage_is_user_affiliate( get_current_user_id() ) ) {
                 return false;
             }
+            // A suspended affiliate loses the dashboard, so they lose the
+            // abilities that read and act on the same data too.
+            if ( function_exists( 'wcusage_is_affiliate_suspended' ) && wcusage_is_affiliate_suspended( get_current_user_id() ) ) {
+                return false;
+            }
             // An affiliate left out a parameter only admins may leave out, such
             // as the coupon for click stats. The controller would refuse that
             // too, but a refusal here reaches the agent only as a generic "no

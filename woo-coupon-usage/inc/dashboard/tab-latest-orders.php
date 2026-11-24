@@ -1118,9 +1118,11 @@ if ( !function_exists( 'wcusage_show_latest_orders_table' ) ) {
                         if ( $option_show_orderid ) {
                             echo "<td class='wcuTableCell'>";
                             if ( $wcusage_field_orderid_click && wcusage_check_admin_access() ) {
-                                echo "<a href='" . esc_url( admin_url( 'post.php?post=' . $orderid . '&action=edit' ) ) . "' target='_blank' title='" . esc_html__( 'View Order in Backend (Admin Only)', 'woo-coupon-usage' ) . "'>";
+                                echo "<a href='" . esc_url( $orderinfo->get_edit_order_url() ) . "' target='_blank' title='" . esc_html__( 'View Order in Backend (Admin Only)', 'woo-coupon-usage' ) . "'>";
                             }
-                            echo "#" . esc_html( $orderid );
+                            // The order number, so it matches the customer's emails and invoices when a
+                            // sequential order numbers plugin is used (it is the ID otherwise).
+                            echo "#" . esc_html( $orderinfo->get_order_number() );
                             if ( $wcusage_field_orderid_click && wcusage_check_admin_access() ) {
                                 echo "</a>";
                             }

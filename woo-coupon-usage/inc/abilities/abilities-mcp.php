@@ -126,6 +126,7 @@ if ( ! function_exists( 'wcusage_abilities_mcp_transport_permission' ) ) {
 
 		return wcusage_abilities_affiliates_allowed()
 			&& function_exists( 'wcusage_is_user_affiliate' )
-			&& wcusage_is_user_affiliate( get_current_user_id() );
+			&& wcusage_is_user_affiliate( get_current_user_id() )
+			&& ! ( function_exists( 'wcusage_is_affiliate_suspended' ) && wcusage_is_affiliate_suspended( get_current_user_id() ) );
 	}
 }

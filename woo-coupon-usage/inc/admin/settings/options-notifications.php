@@ -962,6 +962,225 @@ if( !function_exists( 'wcusage_email_merge_tags' ) ) {
 
     }
 
+    // Every Email Customizer ends with its merge tags, so this puts a test button in each one.
+    wcusage_email_test_button();
+
   }
 }
+
+/**
+ * "Send Test Email" button for an Email Customizer.
+ *
+ * It sends the subject and message as they are in the customizer it sits in, saved
+ * or not, to the admin who clicks it, with sample values in place of the merge tags.
+ * The button finds its own subject and message fields, so it works in every
+ * customizer without being told which email it belongs to.
+ */
+if ( ! function_exists( 'wcusage_email_test_button' ) ) {
+  function wcusage_email_test_button() {
+    static $script_printed = false;
+    $user = wp_get_current_user();
+    ?>
+    <p class="wcu-email-test" style="margin-top: 15px;">
+      <button type="button" class="button button-secondary wcu-email-test-button">
+        <span class="fa-solid fa-paper-plane" style="margin-right: 4px;"></span> <?php echo esc_html__( 'Send Test Email', 'woo-coupon-usage' ); ?>
+      </button>
+      <?php
+      echo wcusage_setting_info_icon( sprintf(
+        /* translators: %s: the current admin's email address */
+        esc_html__( 'Sends this email to %s as it is above (including changes that are not saved yet), with sample values in place of the merge tags.', 'woo-coupon-usage' ),
+        esc_html( $user->user_email )
+      ) );
+      ?>
+      <span class="wcu-email-test-result" role="status" style="margin-left: 10px; font-weight: bold;"></span>
+    </p>
+    <?php
+    if ( $script_printed ) {
+      return;
+    }
+    $script_printed = true;
+    ?>
+    <script>
+    jQuery(function($) {
+      $(document).on('click', '.wcu-email-test-button', function() {
+        var $button = $(this);
+        var $result = $button.siblings('.wcu-email-test-result');
+        var subjectField = 'input[name^="wcusage_options["][name$="_subject]"]';
+
+        // The customizer this button is in: the closest wrapper with a subject field.
+        var $box = $button.parents().filter(function() {
+          return $(this).find(subjectField).length > 0;
+        }).first();
+        var $subject = $box.find(subjectField).first();
+        var $textarea = $box.find('textarea.wp-editor-area').first();
+
+        if ( ! $subject.length || ! $textarea.length ) {
+          $result.text('<?php echo esc_js( __( 'Could not find this email\'s subject and message.', 'woo-coupon-usage' ) ); ?>').css('color', '#b32d2e');
+          return;
+        }
+
+        // The visual editor holds the latest text while it is open; otherwise the textarea does.
+        var message = $textarea.val();
+        var editor = ( window.tinymce && $textarea.attr('id') ) ? window.tinymce.get( $textarea.attr('id') ) : null;
+        if ( editor && ! editor.isHidden() ) {
+          message = editor.getContent();
+        }
+
+        $button.prop('disabled', true);
+        $result.text('<?php echo esc_js( __( 'Sending...', 'woo-coupon-usage' ) ); ?>').css('color', '#646970');
+
+        $.post(ajaxurl, {
+          action: 'wcusage_send_test_email',
+          nonce: '<?php echo esc_js( wp_create_nonce( 'wcusage_email_test' ) ); ?>',
+          subject: $subject.val(),
+          message: message
+        }).done(function(response) {
+          if ( response && response.success ) {
+            $result.text('✓ ' + response.data).css('color', '#008a20');
+          } else {
+            $result.text('✗ ' + ( response && response.data ? response.data : '<?php echo esc_js( __( 'The test email could not be sent.', 'woo-coupon-usage' ) ); ?>' )).css('color', '#b32d2e');
+          }
+        }).fail(function() {
+          $result.text('✗ <?php echo esc_js( __( 'Request failed.', 'woo-coupon-usage' ) ); ?>').css('color', '#b32d2e');
+        }).always(function() {
+          $button.prop('disabled', false);
+        });
+      });
+    });
+    </script>
+    <?php
+  }
+}
+
+/**
+ * Sample values for the email merge tags, for test emails.
+ *
+ * @param WP_User $user The admin the test is sent to.
+ * @param bool    $html Whether the values go in the message (links are linked) or
+ *                      the subject (plain text).
+ * @return array Tag => value.
+ */
+if ( ! function_exists( 'wcusage_email_test_sample_tags' ) ) {
+  function wcusage_email_test_sample_tags( $user, $html = true ) {
+
+    $coupon        = 'SAMPLE10';
+    $dashboard_url = function_exists( 'wcusage_get_coupon_shortcode_page' ) ? wcusage_get_coupon_shortcode_page( 0 ) : home_url( '/' );
+    $referral_url  = function_exists( 'wcusage_get_affiliate_url' ) ? wcusage_get_affiliate_url( $coupon ) : home_url( '/' );
+    $commission    = function_exists( 'wcusage_format_price' ) ? wcusage_format_price( '12.50' ) : '12.50';
+    $fixed         = function_exists( 'wcusage_format_price' ) ? wcusage_format_price( '2.00' ) : '2.00';
+
+    $urls = array(
+      '{dashboardurl}'    => $dashboard_url,
+      '{referralurl}'     => $referral_url,
+      '{adminurl}'        => admin_url( 'admin.php?page=wcusage_registrations' ),
+      '{adminpayoutsurl}' => admin_url( 'admin.php?page=wcusage_payouts&status=pending' ),
+      '{passwordurl}'     => wp_lostpassword_url(),
+      '{inviteurl}'       => $referral_url,
+      '{inviteurltext}'   => $referral_url,
+    );
+
+    $tags = array(
+      '{name}'                           => $user->display_name,
+      '{firstname}'                      => $user->first_name ? $user->first_name : __( 'Jane', 'woo-coupon-usage' ),
+      '{lastname}'                       => $user->last_name ? $user->last_name : __( 'Smith', 'woo-coupon-usage' ),
+      '{email}'                          => $user->user_email,
+      '{username}'                       => $user->user_login,
+      '{coupon}'                         => $coupon,
+      '{commission}'                     => $commission,
+      // The payout templates put the currency symbol in front of {amount} themselves.
+      '{amount}'                         => '50.00',
+      '{id}'                             => '1234',
+      '{status}'                         => __( 'cancelled', 'woo-coupon-usage' ),
+      '{method}'                         => 'PayPal',
+      '{number}'                         => '2',
+      '{domain}'                         => 'example.com',
+      '{message}'                        => __( 'This is where the message you write is shown.', 'woo-coupon-usage' ),
+      '{website}'                        => 'https://example.com',
+      '{promote}'                        => __( 'Social media', 'woo-coupon-usage' ),
+      '{referrer}'                       => __( 'A friend', 'woo-coupon-usage' ),
+      '{sub-affiliate-user}'             => 'subaffiliate',
+      '{sub-affiliate-email}'            => 'sub-affiliate@example.com',
+      '{sub-affiliate-name}'             => __( 'Sam Sample', 'woo-coupon-usage' ),
+      '{sub-affiliate-tier}'             => '1',
+      '{sub-affiliate-commission}'       => '5',
+      '{sub-affiliate-commission-fixed}' => $fixed,
+    );
+
+    if ( ! $html ) {
+      $tags['{listproducts}']  = __( 'Sample Product x 1', 'woo-coupon-usage' );
+      $tags['{payoutslist}']   = $coupon . ': 50.00';
+      $tags['{custom-fields}'] = __( 'Sample field: Sample answer', 'woo-coupon-usage' );
+      return array_merge( $tags, $urls );
+    }
+
+    $tags = array_map( 'esc_html', $tags );
+    foreach ( $urls as $tag => $url ) {
+      // The real emails link these, except the ones that are meant to be the bare URL.
+      $tags[ $tag ] = in_array( $tag, array( '{passwordurl}', '{inviteurltext}' ), true )
+        ? esc_url( $url )
+        : '<a href="' . esc_url( $url ) . '">' . esc_html( $url ) . '</a>';
+    }
+    $tags['{listproducts}']  = esc_html__( 'Sample Product x 1', 'woo-coupon-usage' ) . '<br/>' . esc_html__( 'Another Product x 2', 'woo-coupon-usage' );
+    $tags['{payoutslist}']   = '<ul><li>' . esc_html( $coupon ) . ': 50.00</li><li>SAMPLE20: 25.00</li></ul>';
+    $tags['{custom-fields}'] = '<p>' . esc_html__( 'Sample field: Sample answer', 'woo-coupon-usage' ) . '</p>';
+
+    return $tags;
+  }
+}
+
+/**
+ * AJAX: send a test of one of the Email Customizer emails to the current admin.
+ */
+if ( ! function_exists( 'wcusage_ajax_send_test_email' ) ) {
+  function wcusage_ajax_send_test_email() {
+
+    if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'wcusage_email_test' ) ) {
+      wp_send_json_error( esc_html__( 'Your session has expired. Please reload the page.', 'woo-coupon-usage' ) );
+    }
+    if ( ! current_user_can( 'manage_options' ) ) {
+      wp_send_json_error( esc_html__( 'Permission denied.', 'woo-coupon-usage' ) );
+    }
+
+    $user = wp_get_current_user();
+    if ( ! $user || ! is_email( $user->user_email ) ) {
+      wp_send_json_error( esc_html__( 'Your account does not have a valid email address.', 'woo-coupon-usage' ) );
+    }
+
+    $subject = isset( $_POST['subject'] ) ? sanitize_text_field( wp_unslash( $_POST['subject'] ) ) : '';
+    $message = isset( $_POST['message'] ) ? wp_kses_post( wp_unslash( $_POST['message'] ) ) : '';
+
+    // A cleared editor leaves "<p>&nbsp;</p>" or similar behind.
+    if ( '' === trim( wp_strip_all_tags( str_replace( '&nbsp;', ' ', $message ) ) ) ) {
+      wp_send_json_error( esc_html__( 'This email has no message to send.', 'woo-coupon-usage' ) );
+    }
+
+    $subject = wp_strip_all_tags( strtr( $subject, wcusage_email_test_sample_tags( $user, false ) ) );
+    /* translators: %s: the email's subject */
+    $subject = sprintf( __( '[Test] %s', 'woo-coupon-usage' ), $subject );
+    $message = strtr( $message, wcusage_email_test_sample_tags( $user, true ) );
+
+    // Wrapped in the WooCommerce email template, like the real emails.
+    if ( function_exists( 'WC' ) && class_exists( 'WC_Email' ) ) {
+      $wrapped = WC()->mailer()->wrap_message( $subject, $message );
+      $wc_email = new WC_Email();
+      $message = $wc_email->style_inline( $wrapped );
+    }
+
+    $headers = array( 'Content-Type: text/html; charset=UTF-8;' );
+    $from    = function_exists( 'wcusage_get_from_email' ) ? wcusage_get_from_email() : '';
+    if ( $from ) {
+      $headers[] = $from;
+    }
+
+    $sent = wcusage_mail( 'email_test', $user->user_email, $subject, $message, $headers, array(), array( 'user_id' => (int) $user->ID ) );
+
+    if ( ! $sent ) {
+      wp_send_json_error( esc_html__( 'The email could not be sent. Check that your site can send emails, for example with an SMTP plugin.', 'woo-coupon-usage' ) );
+    }
+
+    /* translators: %s: email address */
+    wp_send_json_success( sprintf( esc_html__( 'Test email sent to %s.', 'woo-coupon-usage' ), $user->user_email ) );
+  }
+}
+add_action( 'wp_ajax_wcusage_send_test_email', 'wcusage_ajax_send_test_email' );
 } // end function_exists wcusage_field_cb_notifications

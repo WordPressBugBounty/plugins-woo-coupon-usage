@@ -199,6 +199,48 @@
     text-overflow: ellipsis;
 }
 
+/* Coupon expiry bar (.wcusage-coupon-expiry) */
+.pv-expiry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-top: var(--box-gap);
+    padding: 14px 18px;
+    background: var(--box-bg);
+    border: 1px solid var(--box-border);
+    border-radius: var(--box-radius);
+    box-shadow: var(--box-shadow);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.pv-expiry-icon {
+    flex: none;
+    width: 22px;
+    font-size: 18px;
+    text-align: center;
+    color: var(--box-icon-colour);
+}
+
+.pv-expiry-text {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.pv-expiry-badge {
+    flex: none;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #f1f1f1;
+    color: #555555;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+}
+
 .pv-themed .pv-colon {
     display: none;
 }
@@ -888,6 +930,22 @@
     white-space: normal;
     overflow: visible;
     overflow-wrap: break-word;
+}
+
+/* Coupon expiry bar: full width under the boxes, with a coloured edge. */
+.pv-portal .pv-expiry {
+    width: 99%;
+    margin: .5%;
+    background: linear-gradient(#fefefe, #ffffff);
+    color: #333333;
+    border: 1px solid #e0e0e0;
+    border-inline-start: 4px solid var(--icon);
+    border-radius: 5px;
+    box-shadow: 0 0 2px #dbdada;
+}
+
+.pv-portal .pv-expiry-icon {
+    color: var(--icon);
 }
 
 /* Classic portal: the figures are drawn smaller than the real 32px, so they fit the
@@ -2407,4 +2465,52 @@
 
 .pv-theme-spotlight.pv-mobile .pv-refresh-btn {
     margin: 0 4px 0 6px;
+}
+
+/* Coupon expiry bar: dark mode and the portal themes (base.css). */
+.pv-dashboard.pv-dark .pv-expiry-badge,
+.pv-portal.pv-dark:not(.pv-themed) .pv-expiry-badge {
+    background: #3a3a3a;
+    color: #e0e0e0;
+}
+
+.pv-portal.pv-dark:not(.pv-themed) .pv-expiry {
+    background: var(--content-bg2);
+    border-color: var(--border-color);
+    border-inline-start-color: var(--icon);
+    color: var(--text-color);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .1);
+}
+
+.pv-themed .pv-expiry {
+    width: 100%;
+    margin: var(--pt-box-gap) 0 0;
+    background: var(--pt-box-bg);
+    color: var(--pt-text);
+    border: 1px solid var(--pt-box-border);
+    border-radius: var(--pt-radius-sm);
+    box-shadow: none;
+    font-size: 14px;
+}
+
+.pv-themed .pv-expiry-icon {
+    font-size: 17px;
+    color: var(--wcu-stats-icon);
+}
+
+.pv-themed.pv-dark .pv-expiry-icon {
+    color: color-mix(in srgb, var(--wcu-stats-icon) 60%, #ffffff);
+}
+
+.pv-themed .pv-expiry-badge {
+    padding: 2px 9px;
+    background: color-mix(in srgb, var(--pt-muted) 11%, transparent);
+    color: var(--pt-muted);
+    font-size: 12px;
+}
+
+.pv-theme-modern .pv-expiry,
+.pv-theme-canvas .pv-expiry,
+.pv-theme-spotlight .pv-expiry {
+    border-radius: 12px;
 }

@@ -208,6 +208,10 @@ body.wcu-portal-theme-spotlight {
     --pt-box-hover-border: color-mix(in srgb, var(--wcu-tab-active) 30%, #e9ebef);
 }
 
+body.wcu-portal-theme-spotlight .wcusage-coupon-expiry {
+    border-radius: 12px;
+}
+
 body.wcu-portal-theme-spotlight .wcusage-info-box {
     border-radius: 12px;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;

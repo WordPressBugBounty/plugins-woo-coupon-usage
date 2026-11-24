@@ -92,6 +92,37 @@ function wcusage_register_dateaccepted_is_nullable() {
 }
 
 /**
+ * Delete a user's affiliate registrations when the user is deleted, so the
+ * Registrations page does not keep the details of people who no longer exist.
+ *
+ * "deleted_user" covers single sites. On a network, "remove_user_from_blog" runs for
+ * the site the user is removed from, and for every site of the network when the user
+ * is deleted from it (WordPress has switched to that site by then, so the prefix is
+ * that site's own).
+ *
+ * The user's coupons are left alone: whether to delete those is the admin's choice.
+ *
+ * @param int $user_id
+ */
+function wcusage_delete_user_registrations(  $user_id  ) {
+    $user_id = absint( $user_id );
+    if ( !$user_id ) {
+        return;
+    }
+    global $wpdb;
+    $table_name = $wpdb->prefix . 'wcusage_register';
+    if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_name ) ) ) !== $table_name ) {
+        return;
+    }
+    $wpdb->delete( $table_name, array(
+        'userid' => $user_id,
+    ), array('%d') );
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+}
+
+add_action( 'deleted_user', 'wcusage_delete_user_registrations' );
+add_action( 'remove_user_from_blog', 'wcusage_delete_user_registrations' );
+/**
  * Install data into registration table
  *
  * @param bool $dedupe Treat a second submission from the same user within 10

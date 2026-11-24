@@ -184,8 +184,8 @@ function wcusage_quickstart_handle_requests() {
 
   $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 
-  // Wizard: path chosen on the first screen.
-  if ( 'wcusage_setup' === $page && isset( $_GET['wcusage_setup_mode'] ) ) {
+  // Wizard: path chosen on the first screen. (Settings: manage_options, as on the Settings page.)
+  if ( 'wcusage_setup' === $page && isset( $_GET['wcusage_setup_mode'] ) && current_user_can( 'manage_options' ) ) {
     $nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
     $mode  = sanitize_key( wp_unslash( $_GET['wcusage_setup_mode'] ) );
     if ( wp_verify_nonce( $nonce, 'wcusage_setup_mode' ) && in_array( $mode, array( 'full', 'manual' ), true ) ) {
@@ -199,8 +199,8 @@ function wcusage_quickstart_handle_requests() {
     }
   }
 
-  // Wizard: quick-start basics.
-  if ( 'wcusage_setup' === $page && isset( $_POST['wcusage_quickstart_basics'] ) ) {
+  // Wizard: quick-start basics. Saves plugin settings, so manage_options, as on the Settings page.
+  if ( 'wcusage_setup' === $page && isset( $_POST['wcusage_quickstart_basics'] ) && current_user_can( 'manage_options' ) ) {
     check_admin_referer( 'wcusage_quickstart_basics' );
     wcusage_quickstart_save_basics();
   }

@@ -838,7 +838,8 @@ if ( !function_exists( 'wcusage_coupon_meta_box_markup' ) ) {
                 $coupon_user = '';
             }
             if ( isset( $_GET['refreshstats'] ) ) {
-                if ( $_GET['refreshstats'] ) {
+                // Needs a nonce, so another site cannot trigger it through an admin's browser.
+                if ( $_GET['refreshstats'] && isset( $_GET['_wpnonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'wcusage_refreshstats' ) ) {
                     ?>
                     <div class="notice notice-success is-dismissible">
                         <p><?php 

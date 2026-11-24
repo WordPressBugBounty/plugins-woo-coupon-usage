@@ -438,7 +438,17 @@ function wcusage_field_cb( $args ) {
 
             <!-- Show Coupon Info -->
             <?php wcusage_setting_toggle_option('wcusage_field_statistics_couponinfo', 1, esc_html__( 'Show "Coupon Info" summary.', 'woo-coupon-usage' ), '0px'); ?>
-            
+
+            <?php wcusage_setting_toggle('.wcusage_field_statistics_couponinfo', '.wcu-field-statistics-couponinfo'); ?>
+            <span class="wcu-field-statistics-couponinfo">
+
+              <br/>
+
+              <!-- Show the coupon's expiry date -->
+              <?php wcusage_setting_toggle_option('wcusage_field_statistics_coupon_expiry', 0, esc_html__( 'Show the coupon\'s expiry date.', 'woo-coupon-usage' ), '40px', esc_html__( 'Shown under the "Coupon Info" summary, for coupons that have an expiry date. It turns amber in the last 7 days, and red once the coupon has expired.', 'woo-coupon-usage' )); ?>
+
+            </span>
+
             <br/>
 
             <?php wcusage_setting_text_option("wcusage_field_text", "", esc_html__( 'Custom Text / Information', 'woo-coupon-usage' ), "0px", esc_html__( 'Displayed at top the "statistics" section on the coupon affiliate dashboard page. HTML tags enabled.', 'woo-coupon-usage' )); ?>

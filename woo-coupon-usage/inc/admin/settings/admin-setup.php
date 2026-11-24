@@ -9,8 +9,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  */
 function wcusage_setup_page_html() {
-  // check user capabilities
-  if ( ! wcusage_check_admin_access() ) {
+  // The wizard shows and saves plugin settings, so it needs the same capability as
+  // the Settings page (manage_options). It used to accept the "plugin admin" role,
+  // which a store can give to roles such as Shop Manager that are deliberately
+  // kept out of the settings.
+  if ( ! current_user_can( 'manage_options' ) ) {
   return;
   }
 
@@ -643,13 +646,13 @@ function wcusage_setup_page_html() {
               <?php
               // Black Friday Deal
               $todayDate = strtotime('now');
-              $dealDateBegin = strtotime('15-11-2025');
-              $dealDateEnd = strtotime('30-11-2025');
+              $dealDateBegin = strtotime('15-11-2026');
+              $dealDateEnd = strtotime('02-12-2026 23:59:59');
               if ($todayDate >= $dealDateBegin && $todayDate <= $dealDateEnd) { $specialsale = true; } else { $specialsale = false; }
               ?>
               <?php if($specialsale) { ?>
                 <br/><br/>
-                <strong style="color: #ce1a1a; font-size: 14px;"><span class="fas fa-star fa-spin"></span> Black Friday Sale! 30% off with code: BF2025</strong>
+                <strong style="color: #ce1a1a; font-size: 14px;"><span class="fas fa-star fa-spin"></span> Black Friday Sale! 30% off with code: BF2026</strong>
               <?php } ?>
 
             <?php } ?>
@@ -683,8 +686,11 @@ function wcusage_setup_page_html() {
 add_action( 'wcusage_hook_setup_page_update', 'wcusage_setup_page_update' );
 function wcusage_setup_page_update() {
 
-  // check user capabilities
-  if ( ! wcusage_check_admin_access() ) {
+  // The wizard shows and saves plugin settings, so it needs the same capability as
+  // the Settings page (manage_options). It used to accept the "plugin admin" role,
+  // which a store can give to roles such as Shop Manager that are deliberately
+  // kept out of the settings.
+  if ( ! current_user_can( 'manage_options' ) ) {
   return;
   }
 
@@ -808,6 +814,10 @@ function wcusage_setup_page_update() {
 
     if( isset( $_POST['wcusage_options']['wcusage_field_commission_before_discount_custom'] ) ) {
       $option_group['wcusage_field_commission_before_discount_custom'] = sanitize_text_field( $_POST['wcusage_options']['wcusage_field_commission_before_discount_custom'] );
+    }
+
+    if( isset( $_POST['wcusage_options']['wcusage_field_commission_gift_cards_payment'] ) ) {
+      $option_group['wcusage_field_commission_gift_cards_payment'] = sanitize_text_field( $_POST['wcusage_options']['wcusage_field_commission_gift_cards_payment'] );
     }
 
     if( isset( $_POST['wcusage_options']['wcusage_field_commission_blended_discount_rate'] ) ) {

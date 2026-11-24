@@ -5,7 +5,7 @@ Donate link: https://couponaffiliates.com
 Requires at least: 5.3
 Requires PHP: 7.0
 Tested up to: 7.1
-Stable tag: 8.7.2
+Stable tag: 8.7.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -322,6 +322,31 @@ Please report security bugs found in the source code of the plugin through the [
 == Changelog ==
 
 <a href="https://couponaffiliates.com/changelog/">View the full changelog.</a> Older versions are also in changelog.txt.
+
+= Version 8.7.3 - 24th November 2026 =
+- New: Commission > New 'Treat "gift card" & "store credit" coupons as a payment, not a discount' option (Advanced Calculation Settings). When enabled, a gift card or store credit code that the customer applies as a coupon no longer reduces % commission or the order totals shown in statistics, while the affiliate coupon's own discount is still deducted. Supports WebToffee Smart Coupons and WooCommerce Smart Coupons, with the "wcusage_gift_card_coupon_types" and "wcusage_is_gift_card_coupon" filters for other plugins. Use "Recalculate" on existing orders to apply it to them. While it is on, gift card and store credit coupons are also applied at checkout after every other coupon, so they pay for what is left once the affiliate coupon's discount has come off (before, WooCommerce spent them first, and a gift card that covered the whole price left the affiliate coupon nothing to discount).
+- New: Email Notifications > Every Email Customizer now has a "Send Test Email" button. It sends that email, as it is in the editor (including unsaved changes), to your own email address, with sample values in place of the merge tags.
+- New: (PRO) Payouts > Each payout method can now have its own "Payment Threshold", in its settings. Affiliates using that method need that much unpaid commission to request a payout, and it is also used for scheduled payouts, the admin "Create Payout Requests" page and the REST API. Leave it empty to use the default "Payment Threshold".
+- New: Affiliate Dashboard > New 'Show the coupon's expiry date' option (Statistics tab, under "Show Coupon Info summary"). For coupons with an expiry date, it is shown under the "Coupon Info" summary, in amber for the last 7 days and in red once the coupon has expired.
+- Tweak: Affiliate Dashboard > The "ID" column in the referred orders list now shows the order number, so it matches the customer's emails and invoices when a sequential order numbers plugin is used. The admin-only link on it now opens the order's edit page directly when HPOS is enabled.
+- Tweak: Registrations > Deleting a WordPress user now also deletes their affiliate registrations, so they are no longer left on the Registrations page. Their coupons are not changed.
+- Fix: Commission > Store credit from WebToffee Smart Coupons that was applied as a coupon is no longer deducted from commission twice (once from the product total and again as "Store Credit") when "Include custom discounts" is off.
+- Fix: Commission > The order's commission breakdown no longer keeps listing a "Store Credit" deduction after a recalculation that did not make one.
+- Fix: (PRO) Multi-Level Affiliates > Another user's MLA dashboard ("?user=") is now only shown to their parent affiliates and admins, never to logged-out visitors. Invite links naming a user that does not exist no longer save an empty parent, and applying no longer replaces an affiliate's existing parent.
+- Fix: (PRO) Multi-Level Affiliates > Parent affiliates can no longer open their sub-affiliates' payouts tab (payment details and payout history).
+- Fix: (PRO) Payouts > Uploaded payout invoices and generated report PDFs are now saved as private files, so they are no longer listed publicly through the WordPress REST API or on attachment pages. Existing files are updated automatically.
+- Fix: Suspended affiliates can no longer use the REST API (including PRO payout requests), the AI abilities or the MCP server.
+- Fix: Registration > The registration form now always requires a valid security token, including for logged-in users.
+- Fix: (PRO) Payouts > Stripe Connect accounts can now only be created by a logged-in affiliate, for their own coupon.
+- Fix: (PRO) Payouts > Payout requests are now handled one at a time per balance, so two requests sent at the same moment can no longer both be created for the full balance.
+- Fix: (PRO) Payouts > "Invoice upload is required" is now enforced: a payout request without an invoice is refused.
+- Fix: (PRO) Payouts > The admin Payouts page now only accepts a number as the payout ID when changing a payout's status.
+- Fix: Registration > Leaving the email field out of a logged-out registration no longer skips the honeypot and captcha checks.
+- Fix: (PRO) Registration > A registration form set to one coupon template now only accepts that template, and a form with a template dropdown only accepts the templates it lists.
+- Fix: (PRO) Multi-Level Affiliates > MLA invites can now only be sent by affiliates who can see the "Invite" tab, up to 20 an hour, and an address that has already been invited is not emailed again.
+- Fix: (PRO) Short URLs > URLs containing a backslash, spaces or a username/password part can no longer be shortened, so a short link cannot redirect to another site.
+- Fix: The setup wizard now needs the same capability as the Settings page ("manage_options").
+- Fix: The old "?refreshstats" links for refreshing affiliate statistics now need a security token.
 
 = Version 8.7.2 - 12th November 2026 =
 - New: Email Notifications > New "Only send when the order earns the affiliate commission" option for the "New Order Referral" email, so affiliates are not emailed about orders that earn them nothing. The affiliate's (PRO) new order SMS follows it too.

@@ -335,6 +335,11 @@ if( !function_exists( 'wcusage_setting_section_calculations' ) ) {
 
     <br/>
 
+    <!-- Gift card / store credit coupons are a way of paying, not a discount. -->
+    <?php wcusage_setting_toggle_option('wcusage_field_commission_gift_cards_payment', 0, esc_html__( 'Treat "gift card" & "store credit" coupons as a payment, not a discount.', 'woo-coupon-usage' ), '', esc_html__( 'When enabled, a gift card or store credit code that the customer applies as a coupon no longer reduces % commission, or the order totals shown in statistics. Commission is calculated as if that amount had been paid normally, while the affiliate coupon\'s own discount is still deducted.', 'woo-coupon-usage' ) . ' ' . esc_html__( 'At checkout, these coupons are also applied after every other coupon, so they pay for what is left once the discounts have come off.', 'woo-coupon-usage' ) . ' ' . esc_html__( '(Supports WebToffee Smart Coupons and WooCommerce Smart Coupons. Gift cards that are taken off the order total as a payment already work this way. Store credit applied as a negative fee is covered by the "custom discounts" setting above.)', 'woo-coupon-usage' )); ?>
+
+    <br/>
+
     <!-- Deduct custom discounts / store credit at the order's blended commission rate. -->
     <?php wcusage_setting_toggle_option('wcusage_field_commission_blended_discount_rate', 1, esc_html__( 'Deduct custom discounts & store credit at each order\'s blended commission rate.', 'woo-coupon-usage' ), '', esc_html__( 'Recommended. When enabled, custom discounts and store credit reduce commission at the rate actually earned across the order\'s products (a blend of your per-product and coupon rates), rather than always at the coupon rate. This prevents over-deducting - and negative commission - when products use lower per-product commission rates.', 'woo-coupon-usage' ) . ' ' . esc_html__( 'Disable this to revert to the previous behaviour of always deducting these at the coupon/global commission rate.', 'woo-coupon-usage' )); ?>
 

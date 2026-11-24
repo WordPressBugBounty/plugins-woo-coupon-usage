@@ -601,6 +601,254 @@ function wcusage_coupon_disable_commission(  $coupon_id  ) {
 }
 
 /**
+ * Coupon discount types that are a gift card or store credit balance being spent,
+ * rather than a discount the shop is giving away.
+ *
+ * @return string[]
+ *
+ */
+if ( !function_exists( 'wcusage_get_gift_card_coupon_types' ) ) {
+    function wcusage_get_gift_card_coupon_types() {
+        /**
+         * Filters the coupon discount types that count as gift cards / store credit.
+         *
+         * @param string[] $types "store_credit" (WebToffee Smart Coupons) and
+         *                        "smart_coupon" (WooCommerce Smart Coupons) by default.
+         */
+        $types = apply_filters( 'wcusage_gift_card_coupon_types', array('store_credit', 'smart_coupon') );
+        return ( is_array( $types ) ? array_values( array_filter( array_map( 'strval', $types ) ) ) : array() );
+    }
+
+}
+/**
+ * With gift cards treated as a payment, spend them after every discount coupon.
+ *
+ * WooCommerce applies cart coupons in order of type: fixed product, then percent,
+ * then fixed cart, and any type it does not know - which is what gift card types
+ * are - before all of them. A gift card spent first leaves nothing for a % coupon
+ * to come off once it covers the whole price, so the customer loses the affiliate
+ * coupon's discount and spends that much more of their balance, and the order no
+ * longer shows the discount commission is meant to leave out. Applying the gift
+ * card last is how store credit is normally spent: on what is left to pay.
+ *
+ * Only while "Treat gift card & store credit coupons as a payment" is on, so the
+ * checkout is not changed for shops that have not chosen it.
+ *
+ * @param int|float $sort   Position WooCommerce or another plugin gave the coupon.
+ * @param WC_Coupon $coupon Coupon.
+ *
+ * @return int|float
+ *
+ */
+add_filter(
+    'woocommerce_coupon_sort',
+    'wcusage_sort_gift_card_coupons_last',
+    20,
+    2
+);
+if ( !function_exists( 'wcusage_sort_gift_card_coupons_last' ) ) {
+    function wcusage_sort_gift_card_coupons_last(  $sort, $coupon  ) {
+        if ( !$coupon instanceof WC_Coupon || !wcusage_get_setting_value( 'wcusage_field_commission_gift_cards_payment', '0' ) ) {
+            return $sort;
+        }
+        $type = (string) $coupon->get_discount_type();
+        $is_gift_card = in_array( $type, wcusage_get_gift_card_coupon_types(), true );
+        /** This filter is documented in wcusage_get_order_gift_card_discounts(). */
+        $is_gift_card = (bool) apply_filters(
+            'wcusage_is_gift_card_coupon',
+            $is_gift_card,
+            (string) $coupon->get_code(),
+            $type,
+            null
+        );
+        if ( !$is_gift_card ) {
+            return $sort;
+        }
+        // After WooCommerce's own types (up to 3) and other plugins' sort
+        // priorities, keeping a later position a plugin has already given it.
+        return ( is_numeric( $sort ) ? max( $sort, 1000 ) : 1000 );
+    }
+
+}
+/**
+ * The discount type a coupon had when it was applied to an order.
+ *
+ * Read from the order's own coupon line first, so it still answers once the coupon
+ * has been edited, used up or deleted - which is what happens to a gift card.
+ *
+ * @param WC_Order_Item_Coupon $coupon_item
+ *
+ * @return string Empty when it cannot be told.
+ *
+ */
+if ( !function_exists( 'wcusage_get_order_coupon_item_type' ) ) {
+    function wcusage_get_order_coupon_item_type(  $coupon_item  ) {
+        if ( !$coupon_item instanceof WC_Order_Item_Coupon ) {
+            return '';
+        }
+        // WooCommerce 8.7+: [ id, code, type, amount ], with the type left out (null)
+        // for a "fixed_cart" coupon.
+        $coupon_info = $coupon_item->get_meta( 'coupon_info', true );
+        if ( is_string( $coupon_info ) && $coupon_info !== '' ) {
+            $coupon_info = json_decode( $coupon_info, true );
+            if ( is_array( $coupon_info ) ) {
+                return ( !empty( $coupon_info[2] ) ? (string) $coupon_info[2] : 'fixed_cart' );
+            }
+        }
+        // Before 8.7: the whole coupon.
+        $coupon_data = $coupon_item->get_meta( 'coupon_data', true );
+        if ( is_object( $coupon_data ) ) {
+            $coupon_data = (array) $coupon_data;
+        }
+        if ( is_array( $coupon_data ) && !empty( $coupon_data['discount_type'] ) ) {
+            return (string) $coupon_data['discount_type'];
+        }
+        // Neither saved: ask the coupon itself, if it is still there.
+        $code = (string) $coupon_item->get_code();
+        if ( $code !== '' ) {
+            $coupon = new WC_Coupon($code);
+            if ( $coupon->get_id() || $coupon->get_virtual() ) {
+                return (string) $coupon->get_discount_type();
+            }
+        }
+        return '';
+    }
+
+}
+/**
+ * The gift card / store credit coupons spent on an order, and how much of each
+ * product line's discount they account for.
+ *
+ * A gift card applied as a coupon lowers the line totals exactly like a discount
+ * does, so the order alone cannot tell the two apart. WooCommerce saves what each
+ * coupon took off the order, but not which lines it took it from, so the gift card
+ * amount is shared across the lines in proportion to each line's discount. That is
+ * exact whenever every line earns the same rate.
+ *
+ * Only what actually came off the lines is counted: a plugin that takes its credit
+ * off the order total after tax (and leaves the lines alone) reports nothing here,
+ * because that credit never reduced the value commission is worked out on.
+ *
+ * Does not look at any setting - callers decide what to do with the answer.
+ *
+ * @param WC_Order $order
+ *
+ * @return array {
+ *     @type string[] $codes     Gift card / store credit coupon codes on the order.
+ *     @type float    $total     What they took off the product lines, before tax.
+ *     @type float    $total_tax The tax on that.
+ *     @type array[]  $lines     Order item ID => array( 'amount' => float, 'tax' => float ).
+ * }
+ *
+ */
+if ( !function_exists( 'wcusage_get_order_gift_card_discounts' ) ) {
+    function wcusage_get_order_gift_card_discounts(  $order  ) {
+        $result = array(
+            'codes'     => array(),
+            'total'     => 0.0,
+            'total_tax' => 0.0,
+            'lines'     => array(),
+        );
+        if ( !$order instanceof WC_Order ) {
+            return $result;
+        }
+        $coupon_items = $order->get_items( 'coupon' );
+        if ( empty( $coupon_items ) ) {
+            return $result;
+        }
+        $gift_card_types = wcusage_get_gift_card_coupon_types();
+        // WebToffee Smart Coupons also names the credit codes it spent on the order
+        // (code => amount), which identifies them whatever their coupon type says.
+        $credit_codes = array();
+        $wt_store_credit_used = $order->get_meta( 'wt_store_credit_used' );
+        if ( is_array( $wt_store_credit_used ) ) {
+            foreach ( array_keys( $wt_store_credit_used ) as $credit_code ) {
+                if ( is_string( $credit_code ) && $credit_code !== '' ) {
+                    $credit_codes[] = $credit_code;
+                }
+            }
+        }
+        $gift_card_discount = 0.0;
+        $other_discount = 0.0;
+        foreach ( $coupon_items as $coupon_item ) {
+            $code = (string) $coupon_item->get_code();
+            $type = wcusage_get_order_coupon_item_type( $coupon_item );
+            $is_gift_card = in_array( $type, $gift_card_types, true );
+            if ( !$is_gift_card ) {
+                foreach ( $credit_codes as $credit_code ) {
+                    if ( wcusage_coupon_codes_match( $credit_code, $code ) ) {
+                        $is_gift_card = true;
+                        break;
+                    }
+                }
+            }
+            /**
+             * Filters whether a coupon on an order is a gift card / store credit
+             * balance being spent, for plugins that cannot be told by coupon type.
+             *
+             * @param bool          $is_gift_card
+             * @param string        $code  Coupon code.
+             * @param string        $type  Discount type it had when applied ("" if unknown).
+             * @param WC_Order|null $order Order. Null in the cart, where it decides
+             *                             whether the coupon is applied after the others
+             *                             (see wcusage_sort_gift_card_coupons_last()).
+             */
+            $is_gift_card = (bool) apply_filters(
+                'wcusage_is_gift_card_coupon',
+                $is_gift_card,
+                $code,
+                $type,
+                $order
+            );
+            if ( $is_gift_card ) {
+                $result['codes'][] = $code;
+                $gift_card_discount += (float) $coupon_item->get_discount();
+            } else {
+                $other_discount += (float) $coupon_item->get_discount();
+            }
+        }
+        if ( $gift_card_discount <= 0 ) {
+            return $result;
+        }
+        // What the coupons took off each product line between them.
+        $line_discounts = array();
+        $lines_discount = 0.0;
+        foreach ( $order->get_items() as $item_id => $item ) {
+            $line_discount = (float) $item->get_subtotal() - (float) $item->get_total();
+            if ( $line_discount <= 0 ) {
+                continue;
+            }
+            $line_discounts[$item_id] = array(
+                'amount' => $line_discount,
+                'tax'    => max( 0, (float) $item->get_subtotal_tax() - (float) $item->get_total_tax() ),
+            );
+            $lines_discount += $line_discount;
+        }
+        // Whatever the ordinary coupons do not explain is the gift cards' part, and it
+        // can be no more than they were worth. Each line and each coupon is rounded to
+        // the cent on its own, hence the tolerance.
+        $tolerance = 0.01 * (count( $line_discounts ) + count( $coupon_items ));
+        $on_lines = $lines_discount - $other_discount;
+        if ( $lines_discount <= 0 || $on_lines < $tolerance ) {
+            return $result;
+        }
+        if ( $on_lines > $gift_card_discount - $tolerance ) {
+            $on_lines = $gift_card_discount;
+        }
+        $share = min( 1, $on_lines / $lines_discount );
+        foreach ( $line_discounts as $item_id => $line_discount ) {
+            $result['lines'][$item_id] = array(
+                'amount' => $line_discount['amount'] * $share,
+                'tax'    => $line_discount['tax'] * $share,
+            );
+            $result['total'] += $line_discount['amount'] * $share;
+            $result['total_tax'] += $line_discount['tax'] * $share;
+        }
+        return $result;
+    }
+
+}
+/**
  * Gets the order totals based on settings for an order ID
  *
  * @param int $orderid
@@ -650,10 +898,20 @@ if ( !function_exists( 'wcusage_get_order_totals' ) ) {
         // Get order tax
         $total_tax = ( $wcusage_show_tax ? 0 : $get_total_tax );
         $remove_tax = wcusage_get_tax_to_remove( $orderid );
+        // Gift card / store credit coupons, when they count as payment: their part
+        // of each line's discount is not a discount at all (see below).
+        $gift_card_lines = array();
+        $gift_card_discount = 0;
+        if ( wcusage_get_setting_value( 'wcusage_field_commission_gift_cards_payment', '0' ) ) {
+            $gift_card_discounts = wcusage_get_order_gift_card_discounts( $order );
+            $gift_card_lines = $gift_card_discounts['lines'];
+        }
         // Get order refunds
         $order_refunds = $order->get_refunds();
         $refunded_quantity = 0;
         foreach ( $items as $item_id => $item ) {
+            // Read now: the refund loop below reuses $item_id.
+            $line_gift_card = ( isset( $gift_card_lines[$item_id] ) ? $gift_card_lines[$item_id] : null );
             $line_subtotal = $item->get_subtotal();
             $line_total = $item->get_total();
             $line_subtotal_tax = $item->get_subtotal_tax();
@@ -676,6 +934,15 @@ if ( !function_exists( 'wcusage_get_order_totals' ) ) {
             }
             $refunded_discount = $line_discount_per_item * $refunded_quantity;
             $refunded_discount_tax = $line_discount_tax * $refunded_quantity;
+            // The gift card's part of this line, for the items that were not refunded.
+            if ( $line_gift_card ) {
+                $line_gift_card_kept = ( $quantity > 0 ? max( 0, ((float) $quantity - (float) $refunded_quantity) / (float) $quantity ) : 1 );
+                $line_gift_card_amount = (float) $line_gift_card['amount'];
+                if ( $wcusage_show_tax == 1 ) {
+                    $line_gift_card_amount += (float) $line_gift_card['tax'];
+                }
+                $gift_card_discount += $line_gift_card_amount * $line_gift_card_kept;
+            }
             // How many of this item in order
             $line_items = $item->get_quantity();
             $refunded_tax = 0;
@@ -706,6 +973,12 @@ if ( !function_exists( 'wcusage_get_order_totals' ) ) {
         $ordertotalrefunded = $order->get_total_refunded();
         // Calculate final order total
         $ordertotal = (float) $get_total + (float) $total_discount - (float) $shipping - (float) $total_tax - (float) $remove_tax - (float) $ordertotalrefunded;
+        // A gift card spent on the order is how part of it was paid, not a discount.
+        // The total before discounts above is unchanged by that; only what counts
+        // as discount is, and so the discounted total it leaves.
+        if ( $gift_card_discount > 0 ) {
+            $total_discount = max( 0, (float) $total_discount - (float) $gift_card_discount );
+        }
         $ordertotaldiscounted = $ordertotal - (float) $total_discount;
         // Format totals
         $ordertotal = number_format(
@@ -1780,6 +2053,11 @@ if ( !function_exists( 'wcusage_get_order_calculate_data' ) ) {
         // Off by default - the long-standing behaviour is to pay on the whole order, since
         // the affiliate drove the sale regardless of which lines the discount touched.
         $exclude_restricted_products = wcusage_get_setting_value( 'wcusage_field_commission_exclude_restricted_products', '0' );
+        // Gift card / store credit coupons spent on the order, and what they took off each
+        // product line. Worked out whatever the setting says: the store credit deduction
+        // further down needs it as well, so the same credit is never taken off twice.
+        $gift_cards_are_payment = wcusage_get_setting_value( 'wcusage_field_commission_gift_cards_payment', '0' );
+        $gift_card_discounts = wcusage_get_order_gift_card_discounts( ( $type != "refunds" ? $order : null ) );
         // If order data type is refund
         if ( $order instanceof WC_Order ) {
             if ( $type == "refunds" ) {
@@ -2059,7 +2337,24 @@ if ( !function_exists( 'wcusage_get_order_calculate_data' ) ) {
                         if ( !$refunded_line_subtotal ) {
                             $refunded_line_subtotal = 0;
                         }
-                        $this_line_total = $this_line_total - $refunded_line_subtotal;
+                        // A gift card applied as a coupon lowers the line total like any discount,
+                        // but it is money the customer had already paid the shop. With the setting
+                        // on, its part goes back into the value the percentage is taken from, while
+                        // the affiliate coupon's own discount stays off - and only for what was not
+                        // refunded: by value, or by quantity on a line the gift card paid for in full.
+                        $this_line_gift_card = 0;
+                        if ( $gift_cards_are_payment && isset( $gift_card_discounts['lines'][$item_key] ) ) {
+                            $this_line_gift_card = (float) $gift_card_discounts['lines'][$item_key]['amount'];
+                            if ( $wcusage_show_tax == 1 ) {
+                                $this_line_gift_card += (float) $gift_card_discounts['lines'][$item_key]['tax'];
+                            }
+                            if ( $refunded_line_subtotal > 0 && $this_line_total > 0 ) {
+                                $this_line_gift_card = $this_line_gift_card * max( 0, 1 - (float) $refunded_line_subtotal / (float) $this_line_total );
+                            } elseif ( $this_total_refunded_quantity > 0 && !empty( $item_data['quantity'] ) ) {
+                                $this_line_gift_card = $this_line_gift_card * max( 0, 1 - (float) $this_total_refunded_quantity / (float) $item_data['quantity'] );
+                            }
+                        }
+                        $this_line_total = $this_line_total - $refunded_line_subtotal + $this_line_gift_card;
                         $this_line_subtotal = $this_line_subtotal - $refunded_line_subtotal;
                         // ***** Get Commission Percentage Amount ***** //
                         if ( $item_coupon_restricted ) {
@@ -2220,6 +2515,18 @@ if ( !function_exists( 'wcusage_get_order_calculate_data' ) ) {
                             }
                             $commission_summary[$this_product_id]['number'] = $this_quantity2;
                             $commission_summary[$this_product_id]['id'] = $item_data['product_id'];
+                            // How much of "total" is gift card / store credit counted as payment,
+                            // so the breakdown can say why it is more than the line on the order.
+                            if ( isset( $this_line_gift_card ) && $this_line_gift_card > 0 ) {
+                                $commission_summary[$this_product_id]['gift_card'] = number_format(
+                                    (float) $this_line_gift_card,
+                                    4,
+                                    '.',
+                                    ''
+                                );
+                            } else {
+                                unset($commission_summary[$this_product_id]['gift_card']);
+                            }
                         }
                     }
                 }
@@ -2332,11 +2639,22 @@ if ( !function_exists( 'wcusage_get_order_calculate_data' ) ) {
                         $store_credit_used += $wt_store_credit_used;
                     }
                 }
+                // Credit that was spent as a coupon has already come off the product lines, and
+                // so off the commission worked out on them. Only what is left over is deducted
+                // here - taking all of it off again would deduct the same credit twice.
+                if ( $store_credit_used > 0 && $gift_card_discounts['total'] > 0 ) {
+                    $store_credit_used -= (float) $gift_card_discounts['total'] + (float) $gift_card_discounts['total_tax'];
+                    if ( $store_credit_used < 0.01 ) {
+                        $store_credit_used = 0;
+                    }
+                }
                 // Filter for other store credit plugins
                 $store_credit_used = apply_filters( 'wcusage_order_store_credit', $store_credit_used, $order );
                 // Store credit is a custom discount (see the setting's description), so the
                 // "Include custom discounts in % commission calculations" setting skips it too.
-                if ( $store_credit_used > 0 && !$wcusage_field_commission_before_discount_custom ) {
+                // So does treating gift cards and store credit as payment: it is then not a
+                // discount of any kind.
+                if ( $store_credit_used > 0 && !$wcusage_field_commission_before_discount_custom && !$gift_cards_are_payment ) {
                     $store_credit_commission_deduction = $store_credit_used * $blended_commission_rate;
                     $totalcommission = $totalcommission - $store_credit_commission_deduction;
                     // Update Commission Summary
@@ -2348,6 +2666,10 @@ if ( !function_exists( 'wcusage_get_order_calculate_data' ) ) {
                             ''
                         );
                     }
+                } elseif ( is_array( $commission_summary ) ) {
+                    // Nothing deducted this time: drop the row an earlier calculation saved, or
+                    // the breakdown would go on listing a deduction that is no longer made.
+                    unset($commission_summary['Store Credit']);
                 }
                 // ***** Currency Convert ***** //
                 if ( $order instanceof WC_Order ) {

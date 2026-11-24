@@ -53,13 +53,13 @@ function wcusage_field_cb_pro_details( $args )
     <?php
     // Black Friday Deal
     $todayDate = strtotime('now');
-    $dealDateBegin = strtotime('15-11-2025');
-    $dealDateEnd = strtotime('30-11-2025');
+    $dealDateBegin = strtotime('15-11-2026');
+    $dealDateEnd = strtotime('02-12-2026 23:59:59');
     if ($todayDate >= $dealDateBegin && $todayDate <= $dealDateEnd) { $specialsale = true; } else { $specialsale = false; }
     ?>
     <p style="margin-top: 20px;">
     <?php if($specialsale) { ?>
-      <strong style="color: #dc2626;"><span class="fas fa-star fa-spin"></span> Black Friday Sale! 30% off PRO with code: BF2025</strong>
+      <strong style="color: #dc2626;"><span class="fas fa-star fa-spin"></span> Black Friday Sale! 30% off PRO with code: BF2026</strong>
     <?php } ?>
     </p>
 

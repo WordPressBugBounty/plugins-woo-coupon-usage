@@ -9,7 +9,7 @@ function wcusage_affiliate_portal_redirect_registration() {
     $wcusage_portal_slug = wcusage_get_setting_value('wcusage_portal_slug', 'affiliate-portal');
     if(!$wcusage_registration_page) {
         if(isset( $_POST['submitaffiliateapplication'])) {
-            if( wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wcusage_submit_registration_form1'] ) ), 'wcusage_verify_submit_registration_form1' ) || is_user_logged_in() ) {
+            if( wcusage_registration_form_nonce_valid() ) {
                 $submit_form = wcusage_post_submit_application(0);
                 $status = $submit_form['status'];
                 // Redirect to the affiliate portal page

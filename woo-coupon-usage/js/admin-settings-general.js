@@ -237,6 +237,7 @@
       sections: readSectionOrder(),
       customText: value('wcusage_field_text', ''),
       couponInfo: isOn('wcusage_field_statistics_couponinfo', true),
+      couponExpiry: isOn('wcusage_field_statistics_coupon_expiry', false),
       earnings: isOn('wcusage_field_statistics_commissionearnings', true),
       earnTotal: isOn('wcusage_field_statistics_commissionearnings_total', true),
       earnDiscounts: isOn('wcusage_field_statistics_commissionearnings_discounts', true),
@@ -291,6 +292,16 @@
     return '<div class="pv-box"><span class="pv-box-icon">' + icon(iconCls) + '</span>' +
       '<span class="pv-box-title">' + esc(title) + '<span class="pv-colon">:</span></span>' +
       '<span class="pv-box-value">' + esc(val) + '</span></div>';
+  }
+
+  // The coupon expiry bar under the Coupon Info boxes, for an example coupon that
+  // expires in 30 days.
+  function expiryBar() {
+    var text = esc(t.expiresOn || 'This coupon expires on %s')
+      .replace('%s', '<strong>' + esc(demoDate(-30)) + '</strong>');
+    return '<div class="pv-expiry">' + icon('fa-solid fa-calendar-days', 'pv-expiry-icon') +
+      '<span class="pv-expiry-text">' + text + '</span>' +
+      '<span class="pv-expiry-badge">' + esc(t.expiryLeft || '30 days left') + '</span></div>';
   }
 
   function section(key, title, iconCls, body, link) {
@@ -470,7 +481,8 @@
           box('fa-solid fa-users', t.totalUsage || 'Total Usage', '125') +
           box('fa-solid fa-tag', t.discount || 'Discount', '10%') +
           box('fa-solid fa-percent', t.commission || 'Commission', '20%') +
-          '</div>');
+          '</div>' +
+          (s.couponExpiry ? expiryBar() : ''));
       },
       section_commissionamounts: function () {
         if (!s.earnings) { return ''; }

@@ -42,7 +42,7 @@ function wcusage_registration_form_wp_head() {
                 return;
             }
         }
-        if ( wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wcusage_submit_registration_form1'] ) ), 'wcusage_verify_submit_registration_form1' ) || is_user_logged_in() ) {
+        if ( wcusage_registration_form_nonce_valid() ) {
             $submit_form = wcusage_post_submit_application( 0 );
             ?>
       <script>
@@ -121,7 +121,7 @@ function wcusage_couponusage_register(  $atts  ) {
     if ( empty( $form_response ) && isset( $_POST['wcusage_submit_registration_form1'] ) && isset( $_POST['submitaffiliateapplication'] ) ) {
         // Skip widget submissions that should redirect
         if ( !(isset( $_POST['wcu-form-type'] ) && $_POST['wcu-form-type'] == 'widget') ) {
-            if ( wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wcusage_submit_registration_form1'] ) ), 'wcusage_verify_submit_registration_form1' ) || is_user_logged_in() ) {
+            if ( wcusage_registration_form_nonce_valid() ) {
                 ob_start();
                 wcusage_post_submit_application( 0 );
                 $form_response = ob_get_clean();
@@ -184,7 +184,7 @@ function wcusage_couponusage_register(  $atts  ) {
             // Handle widget form submissions
             $widget_submission_message = '';
             if ( isset( $_POST['wcusage_submit_registration_form1'] ) && isset( $_POST['submitaffiliateapplication'] ) && isset( $_POST['wcu-form-type'] ) && $_POST['wcu-form-type'] == 'widget' ) {
-                if ( wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wcusage_submit_registration_form1'] ) ), 'wcusage_verify_submit_registration_form1' ) || is_user_logged_in() ) {
+                if ( wcusage_registration_form_nonce_valid() ) {
                     ob_start();
                     wcusage_post_submit_application( 0 );
                     $widget_submission_message = ob_get_clean();
@@ -968,9 +968,12 @@ function wcusage_post_submit_application(  $adminpost  ) {
                             $mla_user = get_user_by( 'login', $mla );
                             $this_user = get_user_by( 'login', $username );
                             // A refused assignment means no parent was set, so there is no
-                            // sub-affiliate relationship to record or announce.
-                            $mla_parent_set = true;
-                            if ( function_exists( 'wcusage_mla_add_parent_to_user' ) ) {
+                            // sub-affiliate relationship to record or announce. An invite link
+                            // naming a user that does not exist sets nothing (it used to save an
+                            // empty parent), and a user who already has a parent keeps them: an
+                            // application does not move an existing sub-affiliate to a new parent.
+                            $mla_parent_set = false;
+                            if ( $mla_user && $this_user && function_exists( 'wcusage_mla_add_parent_to_user' ) && empty( get_user_meta( $this_user->ID, 'wcu_ml_affiliate_parents', true ) ) ) {
                                 $mla_parent_set = (bool) wcusage_mla_add_parent_to_user( $mla_user->ID, $this_user->ID );
                             }
                             if ( $mla_parent_set ) {
@@ -1204,6 +1207,10 @@ function wcusage_login_after_registration() {
         if ( !isset( $_POST['submitaffiliateapplication'] ) ) {
             return;
         }
+        // Checked now, while still logged out: the account may be created and signed
+        // in below, after which this nonce (made for a logged-out visitor) no longer
+        // verifies. See wcusage_registration_form_nonce_valid().
+        $GLOBALS['wcusage_registration_form1_verified_logged_out'] = isset( $_POST['wcusage_submit_registration_form1'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wcusage_submit_registration_form1'] ) ), 'wcusage_verify_submit_registration_form1' );
         $captchaverify = wcusage_registration_form_verify_captcha( 0 );
         $post_field_values = wcusage_registration_form_post_get_fields( 0 );
         if ( $captchaverify && isset( $_POST['wcusage_submit_registration_form2'] ) && isset( $_POST['submitaffiliateapplication'] ) ) {
@@ -1573,7 +1580,11 @@ function wcusage_registration_form_post_get_fields(  $adminpost = 0  ) {
 *
 */
 function wcusage_registration_form_verify_captcha(  $adminpost  ) {
-    if ( !isset( $_POST['wcu-input-email'] ) ) {
+    // A logged-in user's form has no email field to post (it shows their account
+    // email, disabled), and they are not asked for a captcha. A logged-out visitor
+    // always is: leaving the email field out of the post used to skip the honeypot
+    // and captcha checks entirely.
+    if ( !isset( $_POST['wcu-input-email'] ) && is_user_logged_in() ) {
         return true;
     }
     // Check honeypot
@@ -1650,6 +1661,68 @@ function wcusage_registration_coupon_code_valid(  $couponcode  ) {
         $valid = preg_match( '/^[A-Za-z0-9 ._@%+\\-]+$/', $couponcode );
     }
     return (bool) $valid;
+}
+
+/**
+ * Hidden fields listing the coupon templates a registration form offers, signed so
+ * they cannot be changed. Read back by wcusage_registration_posted_template_type().
+ *
+ * @param array $types Template numbers the form offers (one for a form pinned to a template).
+ *
+ * @return string HTML.
+ */
+function wcusage_registration_template_types_field(  $types  ) {
+    $list = implode( ',', array_map( 'absint', (array) $types ) );
+    return '<input type="hidden" name="wcu-input-type-allowed" value="' . esc_attr( $list ) . '">' . '<input type="hidden" name="wcu-input-type-sig" value="' . esc_attr( wp_hash( 'wcusage_registration_types|' . $list ) ) . '">';
+}
+
+/**
+ * The coupon template an applicant chose, if the form they used offered it.
+ *
+ * A form pinned to one template ([couponaffiliates-register template="..."]) used to
+ * accept any template number posted to it, so an applicant could pick a template
+ * (and its discount, commission and group) meant for another form. Admins adding
+ * an affiliate may use any template.
+ *
+ * @return string The template number, or '' for the default template.
+ */
+function wcusage_registration_posted_template_type() {
+    $type = ( isset( $_POST['wcu-input-type'] ) ? sanitize_text_field( wp_unslash( $_POST['wcu-input-type'] ) ) : '' );
+    if ( $type === '' ) {
+        return '';
+    }
+    if ( function_exists( 'wcusage_check_admin_access' ) && wcusage_check_admin_access() ) {
+        return $type;
+    }
+    $allowed = ( isset( $_POST['wcu-input-type-allowed'] ) ? sanitize_text_field( wp_unslash( $_POST['wcu-input-type-allowed'] ) ) : '' );
+    $sig = ( isset( $_POST['wcu-input-type-sig'] ) ? sanitize_text_field( wp_unslash( $_POST['wcu-input-type-sig'] ) ) : '' );
+    if ( $allowed === '' || !hash_equals( wp_hash( 'wcusage_registration_types|' . $allowed ), $sig ) ) {
+        return '';
+    }
+    $type = (string) absint( $type );
+    return ( in_array( $type, explode( ',', $allowed ), true ) ? $type : '' );
+}
+
+/**
+ * Whether the posted affiliate registration form carries a valid nonce.
+ *
+ * A logged-in user used to be let through without one, so another site could
+ * submit the form in a logged-in affiliate's name - and, with an "mla" link, make
+ * itself their parent. The one case that needs help: a visitor who registers
+ * logged out is signed in to their new account earlier in the same request
+ * (wcusage_login_after_registration()), after which the nonce, made for a
+ * logged-out visitor, no longer verifies. It was checked before that sign-in.
+ *
+ * @return bool
+ */
+function wcusage_registration_form_nonce_valid() {
+    if ( empty( $_POST['wcusage_submit_registration_form1'] ) ) {
+        return false;
+    }
+    if ( wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wcusage_submit_registration_form1'] ) ), 'wcusage_verify_submit_registration_form1' ) ) {
+        return true;
+    }
+    return !empty( $GLOBALS['wcusage_registration_form1_verified_logged_out'] );
 }
 
 /**
