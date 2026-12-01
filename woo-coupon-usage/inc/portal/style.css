@@ -240,6 +240,25 @@ textarea {
     margin: 0;
 }
 
+/* Tablets (an iPad, portrait or landscape): the sidebar stays, but with 220px of it
+   and 70px of padding each side, the content was left as narrow as a phone screen. */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .sidebar {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .content-header,
+    .content-footer {
+        padding-left: 30px;
+        padding-right: 30px;
+    }
+
+    .content-body {
+        padding: 30px 30px 80px 30px;
+    }
+}
+
 .portal-tabcontent {
     display: none;
 }
@@ -1653,6 +1672,9 @@ body.wcu-portal-theme-classic #wcu-add-campaign-name {
 body.wcu-portal-theme-classic #wcu-add-campaign-button {
     float: none !important;
     flex: none;
+    /* Sits beside the name field, at its own width. css/style.css makes it full width
+       on phones, which here pushed it - and the page - past the edge of the screen. */
+    width: auto;
     height: 40px;
     margin: 0 !important;
     padding: 0 16px !important;

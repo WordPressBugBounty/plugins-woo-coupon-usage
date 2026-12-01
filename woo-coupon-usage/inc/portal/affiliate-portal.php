@@ -10,11 +10,23 @@ function wcusage_affiliate_portal_redirect_registration() {
     if(!$wcusage_registration_page) {
         if(isset( $_POST['submitaffiliateapplication'])) {
             if( wcusage_registration_form_nonce_valid() ) {
-                $submit_form = wcusage_post_submit_application(0);
-                $status = $submit_form['status'];
-                // Redirect to the affiliate portal page
-                wp_safe_redirect(home_url('/' . $wcusage_portal_slug . '/?status=' . $status));
-                exit;
+                // Handled here, before the page starts, so an accepted application can
+                // redirect: it never returns (Post/Redirect/Get, then exit). What it
+                // returns is why it was not accepted - this email or username already
+                // has an account, the passwords do not match, the captcha, the coupon is
+                // taken. That used to be thrown away by an unconditional redirect to the
+                // portal, so the visitor landed on its login form with no idea why.
+                $response = wcusage_registration_submit_response();
+
+                // A form posted to its own page shows the reason itself, above the form,
+                // with what they entered still filled in. A widget form posts to the home
+                // page when there is no Registration Page, where there is no form: take
+                // the reason to the portal's form instead.
+                if( isset($_POST['wcu-form-type']) && $_POST['wcu-form-type'] == 'widget' ) {
+                    wcusage_registration_keep_response_for_redirect( $response );
+                    wp_safe_redirect( add_query_arg( 'wcusage_registration_error', '1', home_url('/' . $wcusage_portal_slug . '/') ) );
+                    exit;
+                }
             }
         }
     }

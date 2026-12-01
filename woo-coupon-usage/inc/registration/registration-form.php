@@ -35,6 +35,11 @@ function wcusage_registration_form_wp_head() {
     if ( $wcusage_dashboard_page && is_page( $wcusage_dashboard_page ) ) {
         return;
     }
+    // Already handled earlier in this request (the affiliate portal does, when there is
+    // no Registration Page): the form on the page shows the response.
+    if ( array_key_exists( 'wcusage_registration_submit_response', $GLOBALS ) ) {
+        return;
+    }
     if ( isset( $_POST['wcusage_submit_registration_form1'] ) && isset( $_POST['submitaffiliateapplication'] ) ) {
         // Skip wp_head processing for widget submissions
         if ( isset( $_POST['wcu-form-type'] ) && $_POST['wcu-form-type'] == 'widget' ) {
@@ -43,7 +48,8 @@ function wcusage_registration_form_wp_head() {
             }
         }
         if ( wcusage_registration_form_nonce_valid() ) {
-            $submit_form = wcusage_post_submit_application( 0 );
+            echo wcusage_registration_submit_response();
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Printed by wcusage_post_submit_application(), as before.
             ?>
       <script>
       jQuery(document).ready(function($) {
@@ -118,13 +124,25 @@ function wcusage_couponusage_register(  $atts  ) {
             $GLOBALS['wcusage_registration_hide_form'] = true;
         }
     }
+    // A widget application that was not accepted, sent on here to show why (see
+    // wcusage_affiliate_portal_redirect_registration()), with what they entered.
+    if ( empty( $form_response ) && isset( $_GET['wcusage_registration_error'] ) && $_GET['wcusage_registration_error'] == '1' ) {
+        if ( session_status() === PHP_SESSION_NONE ) {
+            @session_start();
+        }
+        if ( !empty( $_SESSION['wcusage_registration_error_message'] ) ) {
+            $form_response = (string) $_SESSION['wcusage_registration_error_message'];
+            if ( !empty( $_SESSION['wcusage_registration_error_prefill'] ) && is_array( $_SESSION['wcusage_registration_error_prefill'] ) ) {
+                $GLOBALS['wcusage_registration_prefill'] = $_SESSION['wcusage_registration_error_prefill'];
+            }
+        }
+        unset($_SESSION['wcusage_registration_error_message'], $_SESSION['wcusage_registration_error_prefill']);
+    }
     if ( empty( $form_response ) && isset( $_POST['wcusage_submit_registration_form1'] ) && isset( $_POST['submitaffiliateapplication'] ) ) {
         // Skip widget submissions that should redirect
         if ( !(isset( $_POST['wcu-form-type'] ) && $_POST['wcu-form-type'] == 'widget') ) {
             if ( wcusage_registration_form_nonce_valid() ) {
-                ob_start();
-                wcusage_post_submit_application( 0 );
-                $form_response = ob_get_clean();
+                $form_response = wcusage_registration_submit_response();
             }
         }
     }
@@ -185,9 +203,7 @@ function wcusage_couponusage_register(  $atts  ) {
             $widget_submission_message = '';
             if ( isset( $_POST['wcusage_submit_registration_form1'] ) && isset( $_POST['submitaffiliateapplication'] ) && isset( $_POST['wcu-form-type'] ) && $_POST['wcu-form-type'] == 'widget' ) {
                 if ( wcusage_registration_form_nonce_valid() ) {
-                    ob_start();
-                    wcusage_post_submit_application( 0 );
-                    $widget_submission_message = ob_get_clean();
+                    $widget_submission_message = wcusage_registration_submit_response();
                 }
             }
             // Display form response if available
@@ -756,6 +772,60 @@ function wcusage_create_new_registration(
 * POST: Submit the affiliate application
 *
 */
+/**
+ * Process a front-end affiliate application, once per request, and return what it printed.
+ *
+ * An accepted application never returns here: it redirects (Post/Redirect/Get) and
+ * exits. What is returned is why it was not accepted - this email or username already
+ * has an account, the passwords do not match, the captcha, the coupon is taken.
+ *
+ * Every front-end path that handles the form goes through this - the affiliate portal's
+ * early handler, wp_head, the shortcode and its widget form - so one submission is never
+ * processed twice, and the values that were entered are kept for the form to show again.
+ *
+ * @return string HTML.
+ */
+function wcusage_registration_submit_response() {
+    if ( !array_key_exists( 'wcusage_registration_submit_response', $GLOBALS ) ) {
+        ob_start();
+        wcusage_post_submit_application( 0 );
+        $GLOBALS['wcusage_registration_submit_response'] = (string) ob_get_clean();
+        $GLOBALS['wcusage_registration_submit_prefill'] = ( isset( $GLOBALS['wcusage_registration_prefill'] ) ? $GLOBALS['wcusage_registration_prefill'] : null );
+    } elseif ( is_array( $GLOBALS['wcusage_registration_submit_prefill'] ) ) {
+        // The shortcode clears the prefilled values before it renders: put them back.
+        $GLOBALS['wcusage_registration_prefill'] = $GLOBALS['wcusage_registration_submit_prefill'];
+    }
+    return $GLOBALS['wcusage_registration_submit_response'];
+}
+
+/**
+ * Keep why an application was not accepted, and what was entered (never the password),
+ * for the form on the page the visitor is redirected to.
+ *
+ * @param string $response What wcusage_registration_submit_response() returned.
+ */
+function wcusage_registration_keep_response_for_redirect(  $response  ) {
+    if ( session_status() === PHP_SESSION_NONE ) {
+        @session_start();
+    }
+    $_SESSION['wcusage_registration_error_message'] = (string) $response;
+    $_SESSION['wcusage_registration_error_prefill'] = ( isset( $GLOBALS['wcusage_registration_submit_prefill'] ) && is_array( $GLOBALS['wcusage_registration_submit_prefill'] ) ? $GLOBALS['wcusage_registration_submit_prefill'] : array() );
+}
+
+/**
+ * Where an affiliate applicant with an existing account logs in: the affiliate portal
+ * when it is on, otherwise the WooCommerce "My Account" page.
+ *
+ * @return string URL.
+ */
+function wcusage_registration_login_url() {
+    if ( wcusage_get_setting_value( 'wcusage_field_portal_enable', '0' ) ) {
+        return home_url( '/' . wcusage_get_setting_value( 'wcusage_portal_slug', 'affiliate-portal' ) . '/' );
+    }
+    $myaccount = get_permalink( get_option( 'woocommerce_myaccount_page_id' ) );
+    return ( $myaccount ? $myaccount : wp_login_url() );
+}
+
 function wcusage_post_submit_application(  $adminpost  ) {
     // Skip AJAX requests
     if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
@@ -1173,10 +1243,12 @@ function wcusage_register_verify(  $post_field_values  ) {
     $output = "";
     if ( !$skip_username && !$skip_existing_user && username_exists( $username ) && !is_user_logged_in() && !is_admin() && !isset( $_SESSION['wcu_registration_token'] ) ) {
         $output = "<p style='color: red; font-weight: bold;'>" . esc_html__( 'This username already exists. Please try again, or login first.', 'woo-coupon-usage' ) . "</p>";
-        $output .= "<p><a href='" . esc_url( get_permalink( get_option( 'woocommerce_myaccount_page_id' ) ) ) . "'>" . esc_html__( 'Login to your account.', 'woo-coupon-usage' ) . "</a></p>";
+        $output .= "<p><a href='" . esc_url( wcusage_registration_login_url() ) . "'>" . esc_html__( 'Login to your account.', 'woo-coupon-usage' ) . "</a></p>";
     } elseif ( !$skip_username && !$skip_existing_user && email_exists( $email ) && !is_user_logged_in() && !is_admin() && !isset( $_SESSION['wcu_registration_token'] ) ) {
-        $output = "<p style='color: red; font-weight: bold;'>" . esc_html__( 'This email already exists. Please try again, or login first.', 'woo-coupon-usage' ) . "</p>";
-        $output .= "<p><a href='" . esc_url( get_permalink( get_option( 'woocommerce_myaccount_page_id' ) ) ) . "'>" . esc_html__( 'Login to your account.', 'woo-coupon-usage' ) . "</a></p>";
+        // Most often a customer of the store applying with the email of their customer
+        // account. Applying does not create a second account, so say how to go on.
+        $output = "<p style='color: red; font-weight: bold;'>" . esc_html__( 'An account already exists with this email address. Please log in with your existing password, then submit this form again to apply.', 'woo-coupon-usage' ) . "</p>";
+        $output .= "<p><a href='" . esc_url( wcusage_registration_login_url() ) . "'>" . esc_html__( 'Login to your account.', 'woo-coupon-usage' ) . "</a></p>";
     } elseif ( !username_exists( $username ) && !$email && is_admin() && !isset( $_SESSION['wcu_registration_token'] ) ) {
         $output = "<p style='color: red; font-weight: bold;'>" . esc_html__( 'This user does not exist, please enter a valid user, or enter an email address to create a new account.', 'woo-coupon-usage' ) . "</p>";
     } elseif ( $field_password_confirm && $password != $password_confirm ) {

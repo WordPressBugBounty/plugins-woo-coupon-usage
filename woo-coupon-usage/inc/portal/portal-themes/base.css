@@ -783,14 +783,15 @@ body.wcu-portal-themed table.wcuTable tr:has(+ .listtheproducts-summary[style*="
     border-bottom-color: transparent !important;
 }
 
-/* Phones get the plain list version of the breakdown: a tinted card under the order, with
-   no empty label column (the stacked rows' 50% inset is for label / value pairs). */
+/* Phones and tablets get the plain list version of the breakdown: a tinted card under the
+   order, with no empty label column (the stacked rows' 50% inset is for label / value pairs). */
 body.wcu-portal-themed .listtheproducts-small td {
     background: var(--pt-subtle) !important;
     font-size: 13px !important;
 }
 
-@media only screen and (max-width: 760px) {
+/* The same screens css/style.css stacks the tables on, tablets included. */
+@media only screen and (max-width: 760px), (min-device-width: 768px) and (max-device-width: 1024px) {
     body.wcu-portal-themed table.wcuTable tr.listtheproducts-small {
         margin-top: -6px;
         border: 1px solid var(--pt-table-border) !important;
@@ -941,8 +942,11 @@ body.wcu-portal-themed .wcusage-rewards-log-table td {
     text-align: left;
 }
 
-/* Phones: the stacked-card tables from css/style.css, with lighter borders. */
-@media only screen and (max-width: 760px) {
+/* Phones and tablets: the stacked-card tables from css/style.css, with lighter borders.
+   Its tablet rule (a screen 768-1024px wide) is matched too: without it the cell padding
+   set above for table layout replaced the cards' 50% label column, so on an iPad every
+   label sat on top of its value. */
+@media only screen and (max-width: 760px), (min-device-width: 768px) and (max-device-width: 1024px) {
     body.wcu-portal-themed .wcuTable {
         border: 0 !important;
         background: transparent;

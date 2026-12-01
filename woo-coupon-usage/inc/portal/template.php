@@ -205,7 +205,7 @@ wp_enqueue_script(
     'wcusage-portal',
     WCUSAGE_UNIQUE_PLUGIN_URL . 'js/portal.js',
     array('jquery', 'woo-coupon-usage'),
-    '6.3.8',
+    filemtime( WCUSAGE_UNIQUE_PLUGIN_PATH . 'js/portal.js' ),
     false
 );
 wp_localize_script( 'wcusage-portal', 'wcusage_portal_vars', array(
@@ -286,7 +286,7 @@ wp_enqueue_script(
     'wcusage-register-ajax',
     WCUSAGE_UNIQUE_PLUGIN_URL . 'js/register-ajax.js',
     array('jquery'),
-    '1.0',
+    filemtime( WCUSAGE_UNIQUE_PLUGIN_PATH . 'js/register-ajax.js' ),
     true
 );
 wp_localize_script( 'wcusage-register-ajax', 'wcusage_ajax_object', array(
@@ -1043,6 +1043,10 @@ if ( $wcusage_field_load_ajax ) {
 ?>
     </script>
 
+    <?php 
+wcusage_portal_remove_theme_footer_output();
+// The theme's styles are not loaded here, so neither is its footer markup.
+?>
     <?php 
 wp_footer();
 // Include necessary WordPress footer scripts

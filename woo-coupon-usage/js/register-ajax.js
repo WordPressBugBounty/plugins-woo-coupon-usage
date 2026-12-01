@@ -52,10 +52,15 @@ jQuery(document).ready(function($) {
                     $('.register-spinner').css('display', 'none'); // Hide spinner
                 }
             },
-            error: function() {
+            error: function(xhr) {
                 $('#wcu-register-button').show();
                 $('.register-spinner').css('display', 'none');
-                alert('An error occurred. Please try again: ' + response.statusText);
+                // A rejected nonce (a cached page, an expired session) is a 403 with a
+                // JSON message; anything else only has its HTTP status.
+                var message = (xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message)
+                    ? xhr.responseJSON.data.message
+                    : (xhr && xhr.statusText ? xhr.statusText : '');
+                alert('An error occurred. Please try again: ' + message);
             }
         });
     });

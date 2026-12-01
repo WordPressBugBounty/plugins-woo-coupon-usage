@@ -628,7 +628,8 @@ if( !function_exists( 'wcusage_wh_getOrderbyCouponCode' ) ) {
 				if ( $fast_path_order instanceof WC_Order ) {
 					$fast_path_totals = wcusage_get_order_totals( $fast_path_order );
 					if ( isset( $fast_path_totals['total_shipping'] ) ) {
-						$cached_shipping = (float) $fast_path_totals['total_shipping'];
+						// In the order's currency, unlike the totals saved in "wcusage_stats".
+						$cached_shipping = (float) wcusage_convert_order_value_to_currency( $fast_path_order, $fast_path_totals['total_shipping'] );
 					}
 					wcusage_tally_order_products( $fast_path_order, $list_of_products );
 				}
@@ -805,7 +806,7 @@ if( !function_exists( 'wcusage_wh_getOrderbyCouponCode' ) ) {
 					// Get Totals For Order
 					$return_array[$key]['total'] = $calculateorder['totalorders'];
 					$return_array[$key]['total_discount'] = $calculateorder['totaldiscounts'];
-					$return_array[$key]['total_shipping'] = $order_totals['total_shipping'];
+					$return_array[$key]['total_shipping'] = wcusage_convert_order_value_to_currency( $order, $order_totals['total_shipping'] );
 
 					// Get Totals
 					$this_total_discount = $return_array[$key]['total_discount'];

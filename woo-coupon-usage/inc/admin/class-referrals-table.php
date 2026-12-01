@@ -310,14 +310,14 @@ class wcusage_Referrals_Table extends WP_List_Table {
                 $order = wc_get_order( $order_id );
                 $order_total = $order->get_total();
                 $order_total = wcusage_convert_order_value_to_currency( $order, $order_total );
-                $order_total = wc_price( $order_total );
                 // Check order refunded total
                 $order_refunded_total = $order->get_total_refunded();
                 if ( $order_refunded_total > 0 ) {
-                    $order_total = '<del aria-hidden="true">' . wc_price( $order_refunded_total ) . '</del> ';
-                    $order_total .= wc_price( $order->get_total() - $order_refunded_total );
+                    // Converted like the total, rather than shown in the order's currency.
+                    $order_refunded_total = wcusage_convert_order_value_to_currency( $order, $order_refunded_total );
+                    return '<del aria-hidden="true">' . wcusage_format_price( $order_refunded_total ) . '</del> ' . wcusage_format_price( $order_total - $order_refunded_total );
                 }
-                return $order_total;
+                return wcusage_format_price( $order_total );
             case 'date':
                 return date( 'M j, Y (g:ia)', strtotime( $item[$column_name] ) );
             case 'coupon':
@@ -332,7 +332,7 @@ class wcusage_Referrals_Table extends WP_List_Table {
                 $ispaid = wcusage_order_ispaid( $order_id );
                 $wcu_select_coupon_user = wcusage_order_meta( $order_id, 'wcusage_affiliate_user' );
                 if ( $wcu_select_coupon_user ) {
-                    $total_commission = wcusage_convert_order_value_to_currency( $order, $total_commission );
+                    // Already in the base currency: converting it here converted it twice.
                     $total_commission = wcusage_format_price( $total_commission );
                     return $total_commission . $ispaid;
                 } else {

@@ -639,7 +639,10 @@
   // popup types). A divider is added before every section heading (one that opens with
   // a dashicon); where there already was one, the empty run between them is ignored.
   function addSectionBreaks(form) {
-    var headings = form.querySelectorAll('.wcusage_row h3');
+    addBreaksBefore(form.querySelectorAll('.wcusage_row h3'));
+  }
+
+  function addBreaksBefore(headings) {
     for (var i = 0; i < headings.length; i++) {
       var h = headings[i];
       var icon = firstContent(h);
@@ -695,6 +698,26 @@
     form.classList.add('wcu-cards-ready');
     watchToggles(form);
   }
+
+  /**
+   * Builds the cards inside markup added after the page loaded (a currency added with
+   * "Add New Currency"), the way the page's own sections were built.
+   *
+   * @param {Element} el An element holding one or more sections, already in the form.
+   */
+  window.wcusageBuildSettingsCards = function (el) {
+    if (!el || el.getAttribute('data-wcu-cards')) {
+      return;
+    }
+    addBreaksBefore(el.querySelectorAll('h3'));
+    // A tab that already has cards: untitled text in it is a card, not the tab's intro.
+    group(el, { cards: 1 });
+    var cards = el.querySelectorAll('.wcu-settings-card');
+    for (var j = 0; j < cards.length; j++) {
+      markHeadings(cards[j]);
+      refreshCard(cards[j]);
+    }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

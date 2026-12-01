@@ -1001,11 +1001,7 @@ if ( !function_exists( 'wcusage_show_latest_orders_table' ) ) {
                             $showtime = date_i18n( "g:i a", $showtime );
                         }
                         $wcusage_show_tax = wcusage_get_setting_value( 'wcusage_field_show_tax', '0' );
-                        $wcusage_currency_conversion = wcusage_order_meta( $orderid, 'wcusage_currency_conversion', true );
-                        $enable_save_rate = wcusage_get_setting_value( 'wcusage_field_enable_currency_save_rate', '0' );
-                        if ( !$wcusage_currency_conversion || !$enable_save_rate ) {
-                            $wcusage_currency_conversion = "";
-                        }
+                        $wcusage_currency_conversion = wcusage_get_order_saved_currency_rate( $orderid );
                         $include_shipping_tax = 0;
                         $shipping = 0;
                         if ( $orderinfo->get_total_shipping() ) {
@@ -1196,7 +1192,7 @@ if ( !function_exists( 'wcusage_show_latest_orders_table' ) ) {
                         }
                         // Tax
                         if ( $option_show_tax != "0" ) {
-                            echo "<td class='wcuTableCell'> " . wp_kses_post( wcusage_format_price( $orderinfo->get_total_tax() ) ) . "</td>";
+                            echo "<td class='wcuTableCell'> " . wp_kses_post( wcusage_format_price( wcusage_convert_order_value_to_currency( $orderinfo, $orderinfo->get_total_tax() ) ) ) . "</td>";
                             $col11 = true;
                         }
                         // Commission

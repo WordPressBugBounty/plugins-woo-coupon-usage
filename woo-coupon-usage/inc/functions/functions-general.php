@@ -113,6 +113,80 @@ if( !function_exists( 'wcusage_portal_dequeue_theme_styles' ) ) {
 }
 
 /**
+ * Remove what the site's theme prints at the end of the page from the affiliate portals.
+ *
+ * The portals remove the theme's stylesheets (wcusage_portal_dequeue_theme_styles()),
+ * so markup a theme adds through "wp_footer" - a popup, a modal, an off-canvas menu -
+ * showed as unstyled text at the bottom of the portal. Only callbacks defined in the
+ * theme's own files are removed: scripts the theme enqueued still print, and so does
+ * everything plugins add. Called by the portal templates just before wp_footer().
+ */
+if( !function_exists( 'wcusage_portal_remove_theme_footer_output' ) ) {
+  function wcusage_portal_remove_theme_footer_output() {
+
+    /**
+     * Filters whether the affiliate portals leave out what the site's theme prints
+     * through "wp_footer".
+     *
+     * @param bool $remove True to leave it out (the default).
+     */
+    if ( ! apply_filters( 'wcusage_portal_remove_theme_footer_output', true ) ) {
+      return;
+    }
+
+    global $wp_filter;
+    if ( empty( $wp_filter['wp_footer'] ) || ! $wp_filter['wp_footer'] instanceof WP_Hook ) {
+      return;
+    }
+
+    $theme_dirs = array();
+    foreach ( array_unique( array( get_template_directory(), get_stylesheet_directory() ) ) as $dir ) {
+      if ( $dir ) {
+        $theme_dirs[] = trailingslashit( strtolower( wp_normalize_path( $dir ) ) );
+      }
+    }
+    if ( ! $theme_dirs ) {
+      return;
+    }
+
+    foreach ( $wp_filter['wp_footer']->callbacks as $priority => $callbacks ) {
+      foreach ( $callbacks as $callback ) {
+        $function = $callback['function'];
+        $file = '';
+        try {
+          if ( is_string( $function ) && strpos( $function, '::' ) !== false ) {
+            $parts = explode( '::', $function, 2 );
+            $reflection = new ReflectionMethod( $parts[0], $parts[1] );
+          } elseif ( is_array( $function ) && count( $function ) === 2 ) {
+            $reflection = new ReflectionMethod( $function[0], $function[1] );
+          } elseif ( is_string( $function ) || $function instanceof Closure ) {
+            $reflection = new ReflectionFunction( $function );
+          } elseif ( is_object( $function ) && method_exists( $function, '__invoke' ) ) {
+            $reflection = new ReflectionMethod( $function, '__invoke' );
+          } else {
+            continue;
+          }
+          $file = (string) $reflection->getFileName();
+        } catch ( ReflectionException $e ) {
+          continue;
+        }
+        if ( $file === '' ) {
+          continue;
+        }
+        $file = strtolower( wp_normalize_path( $file ) );
+        foreach ( $theme_dirs as $theme_dir ) {
+          if ( strpos( $file, $theme_dir ) === 0 ) {
+            remove_action( 'wp_footer', $function, $priority );
+            break;
+          }
+        }
+      }
+    }
+
+  }
+}
+
+/**
  * Load admin ajax only on pages that include main plugin shortcode.
  *
  */
@@ -696,18 +770,9 @@ if( !function_exists( 'wcusage_convert_order_value_to_currency' ) ) {
 
       if($enablecurrency && $currencycode) {
 
-        // The saved per-order rate is only used when the save-rate setting is on.
-        // Reading it regardless meant wcusage_order_meta() - which takes an id and
-        // re-materialises the whole order through wc_get_order() - ran on every
-        // call only for the result to be thrown away on the next line.
-        $enable_save_rate = wcusage_get_setting_value('wcusage_field_enable_currency_save_rate', '0');
-        $wcusage_currency_conversion = "";
-        if($enable_save_rate) {
-          $wcusage_currency_conversion = wcusage_order_meta( $orderinfo->get_id(), 'wcusage_currency_conversion', true );
-          if(!$wcusage_currency_conversion) {
-            $wcusage_currency_conversion = "";
-          }
-        }
+        // The saved per-order rate is only used when saved rates are on (the helper
+        // checks that before it reads the order's meta).
+        $wcusage_currency_conversion = wcusage_get_order_saved_currency_rate( $orderinfo );
 
         $the_value = wcusage_calculate_currency($currencycode, $the_value, $wcusage_currency_conversion);
       }

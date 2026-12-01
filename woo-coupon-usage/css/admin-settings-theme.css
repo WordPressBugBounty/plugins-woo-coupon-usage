@@ -279,8 +279,8 @@
 
 .wcusage-settings .wcusage-settings-form .wcu-settings-header-text,
 .wcusage-settings .wcusage-settings-form .wcu-settings-intro {
-    max-width: 75ch;
-    font-size: 13.5px;
+    max-width: 100%;
+    font-size: 14px;
     line-height: 1.6;
 }
 
@@ -292,7 +292,7 @@
 
 /* Paragraphs that only explain (no control in them) read as help text. */
 .wcusage-settings .wcusage-settings-form .wcu-settings-card p:not(:has(input, select, textarea, button, .switch)) {
-    max-width: 75ch;
+    max-width: 100%;
     color: var(--wcu-st-muted);
     font-size: 13.5px;
     line-height: 1.6;

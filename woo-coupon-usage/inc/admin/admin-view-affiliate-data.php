@@ -281,7 +281,7 @@ function wcusage_affiliate_referrals_table($user_id, $page = 1, $per_page = 20, 
                     <td><?php echo esc_html($order->get_date_created()->date_i18n(get_option('date_format'))); ?></td>
                     <td><?php echo esc_html($customer_name); ?></td>
                     <td><?php echo esc_html($coupon_code); ?></td>
-                    <td><?php echo wp_kses_post(wcusage_format_price($order->get_total())); ?></td>
+                    <td><?php echo wp_kses_post(wcusage_format_price(wcusage_convert_order_value_to_currency($order, $order->get_total()))); ?></td>
                     <td><?php echo wp_kses_post(wcusage_format_price($commission)); ?></td>
                     <td><?php
                         $order_status = $order->get_status();

@@ -197,7 +197,7 @@ form#product_search_form input {
 	margin-right: 1px;
 }
 
-/* Mobile */
+/* Mobile, and tablets (a screen 768-1024px wide): tables turn into one card per row. */
 @media only screen and (max-width: 760px),
 (min-device-width: 768px) and (max-device-width: 1024px) {
 
@@ -283,9 +283,15 @@ form#product_search_form input {
 		left: -9999px;
 	}
 
+	/* Each row is a card the full width of the table. It used to be inline-block, so
+	   outside the shortcode dashboard (the affiliate portal) a card shrank to fit its
+	   text and the labels ran into the values, or two cards sat side by side - on an
+	   iPad, next to the portal's sidebar, every table looked like that. */
 	.wcuTable tr {
 		border: 1px solid #ccc;
-		display: inline-block;
+		display: block;
+		width: 100%;
+		box-sizing: border-box;
 		margin-bottom: 5px;
 	}
 
@@ -326,7 +332,11 @@ form#product_search_form input {
 		left: 6px;
 		width: 45%;
 		padding-right: 10px;
+		box-sizing: border-box;
 		white-space: nowrap;
+		/* A label too long for its half is cut short, not run into the value. */
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.wcuTableRow,
@@ -2028,9 +2038,12 @@ form.wcu_payout_button {
 	position: relative;
 }
 
+/* One per row. The width of the box they are in, not of the whole screen (98vw): next
+   to the affiliate portal's sidebar that ran past the right edge, cutting them off. */
 @media only screen and (max-width: 920px) {
 	.wcusage-reward-box {
-		width: 98vw;
+		width: 100%;
+		box-sizing: border-box;
 	}
 }
 

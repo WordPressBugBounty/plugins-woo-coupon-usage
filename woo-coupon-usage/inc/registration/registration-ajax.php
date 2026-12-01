@@ -98,12 +98,12 @@ function wcusage_ajax_submit_registration() {
     }
     if ( username_exists( $username ) && $username !== wp_get_current_user()->user_login ) {
         wp_send_json_error( array(
-            'message' => 'This username already exists. Please try again or login.',
+            'message' => __( 'This username already exists. Please try again, or login first.', 'woo-coupon-usage' ),
         ) );
     }
     if ( $email && email_exists( $email ) && $email !== wp_get_current_user()->user_email ) {
         wp_send_json_error( array(
-            'message' => 'This email address is already registered. Please try again or login.',
+            'message' => __( 'An account already exists with this email address. Please log in with your existing password, then submit this form again to apply.', 'woo-coupon-usage' ),
         ) );
     }
     // External validation hook

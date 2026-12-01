@@ -713,15 +713,7 @@ if ( !function_exists( 'wcusage_get_order_commission_after_refunds' ) ) {
         if ( $unallocated > 0 ) {
             $percent = ( isset( $orderdata['commissionpercentage'] ) && is_numeric( $orderdata['commissionpercentage'] ) ? (float) $orderdata['commissionpercentage'] : 0 );
             if ( $percent > 0 ) {
-                $enablecurrency = wcusage_get_setting_value( 'wcusage_field_enable_currency', '0' );
-                if ( $enablecurrency && $order->get_currency() ) {
-                    $saved_rate = wcusage_order_meta( $order_id, 'wcusage_currency_conversion', true );
-                    $enable_save_rate = wcusage_get_setting_value( 'wcusage_field_enable_currency_save_rate', '0' );
-                    if ( !$saved_rate || !$enable_save_rate ) {
-                        $saved_rate = "";
-                    }
-                    $unallocated = wcusage_calculate_currency( $order->get_currency(), $unallocated, $saved_rate );
-                }
+                $unallocated = wcusage_convert_order_value_to_currency( $order, $unallocated );
                 $deduct_percent = wcusage_get_setting_value( 'wcusage_field_affiliate_deduct_percent', '0' );
                 $deduct_percent = (100 - (float) $deduct_percent) / 100;
                 $commission -= $unallocated * ($percent / 100) * $deduct_percent;
@@ -1280,7 +1272,10 @@ if ( !function_exists( 'wcusage_get_order_commission_breakdown' ) ) {
             $before_discount = wcusage_get_setting_value( 'wcusage_field_commission_before_discount', '0' );
             $lines = '';
             foreach ( $summary as $key => $value ) {
+                // The breakdown is saved in the order's currency; shown in the base
+                // currency like every other amount here.
                 $line_commission = ( isset( $value['commission'] ) ? (float) $value['commission'] : 0 );
+                $line_commission = (float) wcusage_convert_order_value_to_currency( $order, $line_commission );
                 if ( is_numeric( $key ) ) {
                     // A product line, named as it is on the order and showing the value
                     // the percentage was worked out on so the arithmetic can be followed.
@@ -1293,13 +1288,14 @@ if ( !function_exists( 'wcusage_get_order_commission_breakdown' ) ) {
                         $label .= ' x' . (int) $value['number'];
                     }
                     $line_base = ( $before_discount ? ( isset( $value['subtotal'] ) ? (float) $value['subtotal'] : 0 ) : (( isset( $value['total'] ) ? (float) $value['total'] : 0 )) );
+                    $line_base = (float) wcusage_convert_order_value_to_currency( $order, $line_base );
                     // A gift card counted as payment is part of that value, which is
                     // why it is more than the line total shown on the order.
                     if ( !$before_discount && !empty( $value['gift_card'] ) && (float) $value['gift_card'] > 0 ) {
                         $label .= ' ' . sprintf( 
                             /* translators: %s: amount paid by gift card or store credit */
                             __( '(incl. %s gift card)', 'woo-coupon-usage' ),
-                            wp_strip_all_tags( wcusage_format_price( (float) $value['gift_card'] ) )
+                            wp_strip_all_tags( wcusage_format_price( wcusage_convert_order_value_to_currency( $order, (float) $value['gift_card'] ) ) )
                          );
                     }
                     $line_value = wcusage_format_price( $line_commission );
@@ -1324,7 +1320,9 @@ if ( !function_exists( 'wcusage_get_order_commission_breakdown' ) ) {
             }
         }
         // ***** How the parts add up *****
+        // The percentage part is saved in the order's currency, the fixed parts in the base.
         $percent_part = (float) wcusage_order_meta( $order_id, 'wcusage_total_commission', true );
+        $percent_part = (float) wcusage_convert_order_value_to_currency( $order, $percent_part );
         $fixed_order_part = (float) wcusage_order_meta( $order_id, 'wcusage_fixed_order_commission', true );
         $fixed_product_part = (float) wcusage_order_meta( $order_id, 'wcusage_product_commission', true );
         $total = wcusage_get_order_saved_commission( $order_id );

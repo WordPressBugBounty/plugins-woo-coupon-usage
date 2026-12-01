@@ -757,6 +757,8 @@
   // back to the same tab with the field where it was on screen.
   var WCU_RELOAD_FIELDS = {
     wcusage_field_currency_number: 'tab-currency',
+    // Switching the sync on fills in (and can add) currencies, so the page shows them.
+    wcusage_field_currency_sync: 'tab-currency',
     wcusage_field_mla_number_tiers: 'tab-mla',
     wcusage_field_custom_tabs_number: 'tab-custom-tabs'
   };

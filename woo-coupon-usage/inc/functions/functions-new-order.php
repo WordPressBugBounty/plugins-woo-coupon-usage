@@ -53,12 +53,10 @@ if ( !function_exists( 'wcusage_new_order_update_stats' ) ) {
             $credited = array();
             $removed_commission = array();
             if ( $order ) {
-                // Set the currency conversion rate for order.
-                $enablecurrency = wcusage_get_setting_value( 'wcusage_field_enable_currency', '0' );
-                $enable_save_rate = wcusage_get_setting_value( 'wcusage_field_enable_currency_save_rate', '0' );
-                if ( $enablecurrency && $enable_save_rate ) {
-                    $currencycode = $order->get_currency();
-                    $currency_rate = wcusage_get_currency_rate( $currencycode );
+                // Save the order's currency conversion rate, the first time only: this runs on
+                // every status change and admin save, and the rate is the one it was placed with.
+                $currency_rate = wcusage_get_order_currency_rate_to_save( $order );
+                if ( null !== $currency_rate ) {
                     $meta_data['wcusage_currency_conversion'] = $currency_rate;
                 }
                 $lifetimeaffiliate = wcusage_order_meta( $order_id, 'lifetime_affiliate_coupon_referrer' );

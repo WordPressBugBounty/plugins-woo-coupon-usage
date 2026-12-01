@@ -527,7 +527,12 @@ if ( !function_exists( 'wcusage_get_order_saved_commission' ) ) {
         if ( is_array( $stats ) && isset( $stats['commission'] ) && $stats['commission'] !== "" ) {
             return (float) $stats['commission'];
         }
+        // "wcusage_stats" is in the base currency. Of the parts, the percentage is saved in
+        // the order's currency and the fixed amounts in the base, so it is converted first.
         $commission = (float) wcusage_order_meta( $order_id, 'wcusage_total_commission', true );
+        if ( $commission && $order instanceof WC_Order ) {
+            $commission = (float) wcusage_convert_order_value_to_currency( $order, $commission );
+        }
         $commission += (float) wcusage_order_meta( $order_id, 'wcusage_fixed_order_commission', true );
         $commission += (float) wcusage_order_meta( $order_id, 'wcusage_product_commission', true );
         // The three keys hold the raw parts. "wcusage_stats" holds them capped, filtered
@@ -1268,11 +1273,7 @@ if ( !function_exists( 'wcusage_calculate_order_data' ) ) {
                 // Currency Conversion
                 $enablecurrency = wcusage_get_setting_value( 'wcusage_field_enable_currency', '0' );
                 if ( $enablecurrency ) {
-                    $wcusage_currency_conversion = wcusage_order_meta( $orderid, 'wcusage_currency_conversion', true );
-                    $enable_save_rate = wcusage_get_setting_value( 'wcusage_field_enable_currency_save_rate', '0' );
-                    if ( !$wcusage_currency_conversion || !$enable_save_rate ) {
-                        $wcusage_currency_conversion = "";
-                    }
+                    $wcusage_currency_conversion = wcusage_get_order_saved_currency_rate( $orderid );
                     if ( !empty( $order->get_currency() ) ) {
                         $currencycode = $order->get_currency();
                         $ordertotal = wcusage_calculate_currency( $currencycode, $ordertotal, $wcusage_currency_conversion );
@@ -1283,7 +1284,9 @@ if ( !function_exists( 'wcusage_calculate_order_data' ) ) {
                         $totaldiscounts = wcusage_calculate_currency( $currencycode, $totaldiscounts, $wcusage_currency_conversion );
                         $totalordersexcl = wcusage_calculate_currency( $currencycode, $totalordersexcl, $wcusage_currency_conversion );
                         $totalcommission = wcusage_calculate_currency( $currencycode, $totalcommission, $wcusage_currency_conversion );
-                        $fixed_order_commission = $fixed_order_commission;
+                        // The refunded percentage commission too: the payouts subtract it from the
+                        // converted commission above. The fixed parts are in the base currency already.
+                        $refunds_totalcommission = wcusage_calculate_currency( $currencycode, $refunds_totalcommission, $wcusage_currency_conversion );
                     }
                 }
                 $allstats = [];
@@ -2482,7 +2485,14 @@ if ( !function_exists( 'wcusage_get_order_calculate_data' ) ) {
                             $this_product_id = $item_data['product_id'];
                         }
                         if ( $this_quantity2 > 0 ) {
-                            $this_product_total_combined_commission = $this_line_total_commission + $this_line_fixed_commission;
+                            // The breakdown is saved in the order's currency and converted when it is
+                            // shown, but a fixed amount is set in the base currency, so it is put into
+                            // the order's currency first or showing it would convert it a second time.
+                            $this_line_fixed_in_order_currency = $this_line_fixed_commission;
+                            if ( $this_line_fixed_commission ) {
+                                $this_line_fixed_in_order_currency = $this_line_fixed_commission / wcusage_get_order_currency_rate( $order );
+                            }
+                            $this_product_total_combined_commission = $this_line_total_commission + $this_line_fixed_in_order_currency;
                             if ( !is_array( $commission_summary ) || empty( $commission_summary ) ) {
                                 $commission_summary = array();
                             }
@@ -2672,23 +2682,18 @@ if ( !function_exists( 'wcusage_get_order_calculate_data' ) ) {
                     unset($commission_summary['Store Credit']);
                 }
                 // ***** Currency Convert ***** //
-                if ( $order instanceof WC_Order ) {
-                    $currencycode = $order->get_currency();
-                    $wcusage_currency_conversion = wcusage_order_meta( $orderid, 'wcusage_currency_conversion', true );
-                    if ( !$wcusage_currency_conversion || !$enable_save_rate ) {
-                        $wcusage_currency_conversion = "";
-                    }
-                    $enable_save_rate = wcusage_get_setting_value( 'wcusage_field_enable_currency_save_rate', '0' );
-                    //$totalcommission = wcusage_calculate_currency($currencycode, $totalcommission, $wcusage_currency_conversion);
-                    //$fixed_product_commission_total = wcusage_calculate_currency($currencycode, $fixed_product_commission_total, $wcusage_currency_conversion);
-                    if ( $enable_save_rate && !$wcusage_currency_conversion ) {
-                        $currency_rate = wcusage_get_currency_rate( $currencycode );
-                        $meta_data['wcusage_currency_conversion'] = $currency_rate;
-                    }
+                // Amounts here stay in the order's currency (wcusage_calculate_order_data()
+                // converts them); this only saves the order's conversion rate, the first time.
+                $currency_rate_to_save = wcusage_get_order_currency_rate_to_save( $order );
+                if ( null !== $currency_rate_to_save ) {
+                    $meta_data['wcusage_currency_conversion'] = $currency_rate_to_save;
                 }
                 // ***** Check Max Commission ***** //
                 $max_commission = wcusage_get_setting_value( 'wcusage_field_order_max_commission', '' );
                 if ( $max_commission ) {
+                    // The maximum is in the base currency and this commission in the order's, so
+                    // the maximum is turned into the order's currency to compare them.
+                    $max_commission = (float) $max_commission / wcusage_get_order_currency_rate( $order );
                     if ( $totalcommission > $max_commission ) {
                         $totalcommission = $max_commission;
                     }
@@ -2871,9 +2876,8 @@ if ( !function_exists( 'wcusage_calculate_currency' ) ) {
         static $key_number = null;
         static $key_default = null;
         $currencies = ( isset( $options['wcusage_field_currencies'] ) ? $options['wcusage_field_currencies'] : null );
-        // get_woocommerce_currency() is filterable, so a currency switcher can
-        // change it; it is part of the key rather than assumed constant.
-        $defaultcurrency = get_woocommerce_currency();
+        // The default rows depend on the base currency, so it is part of the key.
+        $defaultcurrency = wcusage_get_base_currency();
         if ( null === $rate_table || $key_currencies !== $currencies || $key_number !== $currencynumber || $key_default !== $defaultcurrency ) {
             $rate_table = array();
             for ($i = 1; $i <= $currencynumber; $i++) {
@@ -2929,6 +2933,133 @@ if ( !function_exists( 'wcusage_get_currency_rate' ) ) {
 
 }
 /**
+ * The store's base currency: the one stats, commission and payouts are in.
+ *
+ * Read from the option rather than get_woocommerce_currency(), which currency
+ * switchers filter to the shopper's currency on the front end.
+ *
+ * @return string
+ */
+if ( !function_exists( 'wcusage_get_base_currency' ) ) {
+    function wcusage_get_base_currency() {
+        return (string) get_option( 'woocommerce_currency' );
+    }
+
+}
+/**
+ * The rate set for a currency on the "Currencies" settings tab, or 0 when it has none.
+ *
+ * Unlike wcusage_get_currency_rate() this does not fall back to 1, so "no rate" can be
+ * told apart from "worth the same as the base currency". The base currency itself is
+ * always 1.
+ *
+ * @param string $currency
+ *
+ * @return float
+ */
+if ( !function_exists( 'wcusage_get_configured_currency_rate' ) ) {
+    function wcusage_get_configured_currency_rate(  $currency  ) {
+        $currency = (string) $currency;
+        if ( '' === $currency ) {
+            return 0.0;
+        }
+        $rate = 0.0;
+        $currencynumber = wcusage_get_setting_value( 'wcusage_field_currency_number', '5' );
+        for ($i = 1; $i <= $currencynumber; $i++) {
+            $row = wcusage_get_default_currency_settings( $i );
+            if ( $row['wcusage_field_currency_name'] == $currency && is_numeric( $row['wcusage_field_currency_rate'] ) && (float) $row['wcusage_field_currency_rate'] > 0 ) {
+                $rate = (float) $row['wcusage_field_currency_rate'];
+            }
+        }
+        if ( !$rate && $currency === wcusage_get_base_currency() ) {
+            $rate = 1.0;
+        }
+        return $rate;
+    }
+
+}
+/**
+ * Whether each order keeps the conversion rate it was placed with.
+ *
+ * On when "Save the conversion rate for each order" is ticked, and always while rates
+ * are synced daily from a multi-currency plugin: otherwise each day's new rate would
+ * change the commission of every order placed before it.
+ *
+ * @return bool
+ */
+if ( !function_exists( 'wcusage_currency_save_rate_enabled' ) ) {
+    function wcusage_currency_save_rate_enabled() {
+        if ( wcusage_get_setting_value( 'wcusage_field_enable_currency_save_rate', '0' ) ) {
+            return true;
+        }
+        return function_exists( 'wcusage_currency_sync_is_enabled' ) && wcusage_currency_sync_is_enabled();
+    }
+
+}
+/**
+ * The conversion rate saved on an order, or "" when it has none or saved rates are off.
+ *
+ * @param int|WC_Order $order
+ *
+ * @return string|float
+ */
+if ( !function_exists( 'wcusage_get_order_saved_currency_rate' ) ) {
+    function wcusage_get_order_saved_currency_rate(  $order  ) {
+        if ( !wcusage_currency_save_rate_enabled() ) {
+            return "";
+        }
+        $order_id = ( $order instanceof WC_Order ? $order->get_id() : $order );
+        $rate = wcusage_order_meta( $order_id, 'wcusage_currency_conversion', true );
+        return ( is_numeric( $rate ) && (float) $rate > 0 ? $rate : "" );
+    }
+
+}
+/**
+ * The conversion rate to save on an order now, or null when nothing should be saved.
+ *
+ * A rate is saved once and then kept: this used to write the current rate again on
+ * every status change and every admin save, so the "saved" rate followed the settings
+ * after all. Nothing is saved for a currency with no rate set either - the old
+ * fallback saved 1, which then stopped the order ever being converted, even once a
+ * rate was added for its currency.
+ *
+ * @param WC_Order $order
+ *
+ * @return float|null
+ */
+if ( !function_exists( 'wcusage_get_order_currency_rate_to_save' ) ) {
+    function wcusage_get_order_currency_rate_to_save(  $order  ) {
+        if ( !$order instanceof WC_Order ) {
+            return null;
+        }
+        if ( !wcusage_get_setting_value( 'wcusage_field_enable_currency', '0' ) || !wcusage_currency_save_rate_enabled() ) {
+            return null;
+        }
+        $saved = wcusage_order_meta( $order->get_id(), 'wcusage_currency_conversion', true );
+        if ( is_numeric( $saved ) && (float) $saved > 0 ) {
+            return null;
+        }
+        $rate = wcusage_get_configured_currency_rate( $order->get_currency() );
+        return ( $rate > 0 ? $rate : null );
+    }
+
+}
+/**
+ * What one unit of an order's currency is worth in the base currency, as the
+ * statistics convert it: 1 when its amounts are not converted.
+ *
+ * @param WC_Order $order
+ *
+ * @return float
+ */
+if ( !function_exists( 'wcusage_get_order_currency_rate' ) ) {
+    function wcusage_get_order_currency_rate(  $order  ) {
+        $rate = (float) wcusage_convert_order_value_to_currency( $order, 1 );
+        return ( $rate > 0 ? $rate : 1.0 );
+    }
+
+}
+/**
  * Gets the default settings for each currency code, if not settings set.
  *
  * @param int $i
@@ -2941,7 +3072,9 @@ if ( !function_exists( 'wcusage_get_default_currency_settings' ) ) {
         // Get the default settings for currency
         $return_array = [];
         $options = wcusage_get_options();
-        $defaultcurrency = get_woocommerce_currency();
+        // Not get_woocommerce_currency(): currency switchers filter it to the shopper's
+        // currency on the front end, which gave that currency's blank row a rate of 1.
+        $defaultcurrency = wcusage_get_base_currency();
         if ( isset( $options['wcusage_field_currencies'][$i]['name'] ) ) {
             $wcusage_field_currency_name = $options['wcusage_field_currencies'][$i]['name'];
         } else {
@@ -2952,36 +3085,40 @@ if ( !function_exists( 'wcusage_get_default_currency_settings' ) ) {
         } else {
             $wcusage_field_currency_rate = "";
         }
+        // The starter currencies fill rows whose code has never been saved (a new store, or
+        // only the rate typed in - autosave stores one field at a time). A row added with
+        // "Add New Currency", or one whose code was cleared, stays blank.
+        $row_saved = isset( $options['wcusage_field_currencies'][$i] ) && is_array( $options['wcusage_field_currencies'][$i] ) && array_key_exists( 'name', $options['wcusage_field_currencies'][$i] );
         $defaultnum = 1;
-        if ( $i == $defaultnum && !$wcusage_field_currency_name ) {
+        if ( $i == $defaultnum && !$wcusage_field_currency_name && !$row_saved ) {
             $wcusage_field_currency_name = "USD";
         }
         if ( $wcusage_field_currency_name == "USD" && $defaultcurrency == "USD" && !$wcusage_field_currency_rate ) {
             $wcusage_field_currency_rate = 1;
         }
         $defaultnum++;
-        if ( $i == $defaultnum && !$wcusage_field_currency_name ) {
+        if ( $i == $defaultnum && !$wcusage_field_currency_name && !$row_saved ) {
             $wcusage_field_currency_name = "GBP";
         }
         if ( $wcusage_field_currency_name == "GBP" && $defaultcurrency == "GBP" && !$wcusage_field_currency_rate ) {
             $wcusage_field_currency_rate = 1;
         }
         $defaultnum++;
-        if ( $i == $defaultnum && !$wcusage_field_currency_name ) {
+        if ( $i == $defaultnum && !$wcusage_field_currency_name && !$row_saved ) {
             $wcusage_field_currency_name = "EUR";
         }
         if ( $wcusage_field_currency_name == "EUR" && $defaultcurrency == "EUR" && !$wcusage_field_currency_rate ) {
             $wcusage_field_currency_rate = 1;
         }
         $defaultnum++;
-        if ( $i == $defaultnum && !$wcusage_field_currency_name ) {
+        if ( $i == $defaultnum && !$wcusage_field_currency_name && !$row_saved ) {
             $wcusage_field_currency_name = "AUD";
         }
         if ( $wcusage_field_currency_name == "AUD" && $defaultcurrency == "AUD" && !$wcusage_field_currency_rate ) {
             $wcusage_field_currency_rate = 1;
         }
         $defaultnum++;
-        if ( $i == $defaultnum && !$wcusage_field_currency_name ) {
+        if ( $i == $defaultnum && !$wcusage_field_currency_name && !$row_saved ) {
             $wcusage_field_currency_name = "JPY";
         }
         if ( $wcusage_field_currency_name == "JPY" && $defaultcurrency == "JPY" && !$wcusage_field_currency_rate ) {

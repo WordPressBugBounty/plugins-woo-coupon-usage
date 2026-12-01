@@ -153,10 +153,26 @@ jQuery(document).ready(function($) {
             titleText = headerText.replace(/\s+/g, ' ').trim();
         }
 
-        if (titleText.length > 9) {
+        // Long by its length, or because it does not fit beside the menu button, the
+        // dark mode toggle and the profile picture: a short code on a narrow phone
+        // (8 characters at 375px) wrapped under its tag icon. Measured with the class
+        // off, as the title would sit on the shared row.
+        header.removeClass('wcu-header-title-long');
+        let isLong = titleText.length > 9;
+        const title = header.find('.welcome-header h1').get(0);
+        if (!isLong && title && title.offsetParent !== null) {
+            const style = window.getComputedStyle(title);
+            let lineHeight = parseFloat(style.lineHeight);
+            if (isNaN(lineHeight)) {
+                lineHeight = parseFloat(style.fontSize) * 1.25;
+            }
+            const wraps = title.getBoundingClientRect().height > lineHeight * 1.5;
+            const clipped = title.scrollWidth > title.clientWidth + 1;
+            isLong = wraps || clipped;
+        }
+
+        if (isLong) {
             header.addClass('wcu-header-title-long');
-        } else {
-            header.removeClass('wcu-header-title-long');
         }
     };
 
