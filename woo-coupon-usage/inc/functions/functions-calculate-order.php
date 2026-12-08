@@ -854,6 +854,71 @@ if ( !function_exists( 'wcusage_get_order_gift_card_discounts' ) ) {
 
 }
 /**
+ * What has been refunded on each line item of an order.
+ *
+ * A refund's line points at the order line it refunds ("_refunded_item_id"), and that
+ * is what ties the two together here. They used to be matched on the product ID,
+ * which goes wrong in two ways: a refunded variation carries its parent's ID as the
+ * product ID, so a comparison against the variation ID never matched and the refund
+ * was ignored, and two lines for the same product (sibling variations compared on the
+ * parent ID) each had the other's refund taken off as well.
+ *
+ * A refund line with no such pointer is given to the first order line holding the
+ * same variation or product.
+ *
+ * @param WC_Order $order
+ *
+ * @return array Order item ID => array( 'qty', 'total', 'tax' ), all positive numbers.
+ *               Only lines with something refunded are listed.
+ *
+ */
+if ( !function_exists( 'wcusage_get_order_refunded_lines' ) ) {
+    function wcusage_get_order_refunded_lines(  $order  ) {
+        $refunded = array();
+        if ( !$order instanceof WC_Order ) {
+            return $refunded;
+        }
+        $refunds = $order->get_refunds();
+        if ( empty( $refunds ) ) {
+            return $refunded;
+        }
+        $order_items = null;
+        foreach ( $refunds as $refund ) {
+            foreach ( $refund->get_items() as $refund_item ) {
+                $item_id = absint( $refund_item->get_meta( '_refunded_item_id', true ) );
+                if ( !$item_id ) {
+                    if ( null === $order_items ) {
+                        $order_items = $order->get_items();
+                    }
+                    $refund_product = ( $refund_item->get_variation_id() ? $refund_item->get_variation_id() : $refund_item->get_product_id() );
+                    foreach ( $order_items as $order_item_id => $order_item ) {
+                        $order_product = ( $order_item->get_variation_id() ? $order_item->get_variation_id() : $order_item->get_product_id() );
+                        if ( $refund_product && $order_product == $refund_product ) {
+                            $item_id = $order_item_id;
+                            break;
+                        }
+                    }
+                }
+                if ( !$item_id ) {
+                    continue;
+                }
+                if ( !isset( $refunded[$item_id] ) ) {
+                    $refunded[$item_id] = array(
+                        'qty'   => 0,
+                        'total' => 0,
+                        'tax'   => 0,
+                    );
+                }
+                $refunded[$item_id]['qty'] += abs( (float) $refund_item->get_quantity() );
+                $refunded[$item_id]['total'] += abs( (float) $refund_item->get_total() );
+                $refunded[$item_id]['tax'] += abs( (float) $refund_item->get_total_tax() );
+            }
+        }
+        return $refunded;
+    }
+
+}
+/**
  * Gets the order totals based on settings for an order ID
  *
  * @param int $orderid
@@ -911,11 +976,10 @@ if ( !function_exists( 'wcusage_get_order_totals' ) ) {
             $gift_card_discounts = wcusage_get_order_gift_card_discounts( $order );
             $gift_card_lines = $gift_card_discounts['lines'];
         }
-        // Get order refunds
-        $order_refunds = $order->get_refunds();
+        // Get order refunds, by the line each one was made against
+        $refunded_lines = wcusage_get_order_refunded_lines( $order );
         $refunded_quantity = 0;
         foreach ( $items as $item_id => $item ) {
-            // Read now: the refund loop below reuses $item_id.
             $line_gift_card = ( isset( $gift_card_lines[$item_id] ) ? $gift_card_lines[$item_id] : null );
             $line_subtotal = $item->get_subtotal();
             $line_total = $item->get_total();
@@ -928,15 +992,7 @@ if ( !function_exists( 'wcusage_get_order_totals' ) ) {
             $line_discount_tax = (float) $line_total_tax - (float) $line_subtotal_tax;
             // (Negative number)
             // Get Refunded Quantity
-            $refunded_quantity = 0;
-            foreach ( $order_refunds as $refund ) {
-                foreach ( $refund->get_items() as $item_id => $item2 ) {
-                    if ( $item2->get_product_id() == $item['product_id'] ) {
-                        $refunded_quantity += abs( $item2->get_quantity() );
-                        // Get Refund Qty
-                    }
-                }
-            }
+            $refunded_quantity = ( isset( $refunded_lines[$item_id] ) ? $refunded_lines[$item_id]['qty'] : 0 );
             $refunded_discount = $line_discount_per_item * $refunded_quantity;
             $refunded_discount_tax = $line_discount_tax * $refunded_quantity;
             // The gift card's part of this line, for the items that were not refunded.
@@ -2121,9 +2177,13 @@ if ( !function_exists( 'wcusage_get_order_calculate_data' ) ) {
                 }
                 $deduct_percent = wcusage_get_setting_value( 'wcusage_field_affiliate_deduct_percent', '0' );
                 $deduct_percent = (100 - (float) $deduct_percent) / 100;
-                // The order's refunds, fetched once for the whole loop instead of once
-                // per line item.
-                $this_order_refunds = $order->get_refunds();
+                // What was refunded on each line, worked out once for the whole loop
+                // instead of once per line item. (On the "refunds" pass the loop is over
+                // the refunds themselves, which have nothing refunded against them.)
+                $this_order_refunded_lines = ( $type != "refunds" ? wcusage_get_order_refunded_lines( $order ) : array() );
+                // Products whose row of the commission breakdown this pass has written.
+                $commission_summary_products = array();
+                $this_total_refunded_quantity = 0;
                 // ***** ORDER ITEMS LOOP - START ***** //
                 foreach ( $order_type as $item_key => $item_values ) {
                     $item_data = $item_values->get_data();
@@ -2151,27 +2211,18 @@ if ( !function_exists( 'wcusage_get_order_calculate_data' ) ) {
                         if ( $exclude_restricted_products && $coupon_code && $this_id ) {
                             $item_coupon_restricted = !wcusage_coupon_restrictions_allow_product( $coupon_code, $this_id, $parent_id );
                         }
-                        // Count this products refunds
-                        foreach ( $this_order_refunds as $refund ) {
-                            foreach ( $refund->get_items() as $item_id => $item ) {
-                                $this_refund_item_data = $item->get_data();
-                                $this_refund_id = $this_refund_item_data['product_id'];
-                                if ( $this_id == $this_refund_id ) {
-                                    $this_refunded_total_tax = $this_refund_item_data['total_tax'];
-                                    $this_refunded_total_tax = abs( $this_refunded_total_tax );
-                                    $this_refunded_quantity = $this_refund_item_data['quantity'];
-                                    $this_refunded_quantity = abs( $this_refunded_quantity );
-                                    $this_total_refunded_quantity += $this_refunded_quantity;
-                                    $refunded_line_subtotal += abs( $this_refund_item_data['total'] );
-                                    // Match tax handling of $this_line_total/$this_line_subtotal so partial-refund
-                                    // commission deductions include tax when "Include taxes in % commission" is on.
-                                    if ( $wcusage_show_tax == 1 ) {
-                                        $refunded_line_subtotal += $this_refunded_total_tax;
-                                    }
-                                }
+                        // Count this line's refunds. Matched on the line itself, not on the
+                        // product: see wcusage_get_order_refunded_lines().
+                        if ( isset( $this_order_refunded_lines[$item_key] ) ) {
+                            $this_refunded_quantity = $this_order_refunded_lines[$item_key]['qty'];
+                            $this_total_refunded_quantity = $this_refunded_quantity;
+                            $refunded_line_subtotal = $this_order_refunded_lines[$item_key]['total'];
+                            // Match tax handling of $this_line_total/$this_line_subtotal so partial-refund
+                            // commission deductions include tax when "Include taxes in % commission" is on.
+                            if ( $wcusage_show_tax == 1 ) {
+                                $refunded_line_subtotal += $this_order_refunded_lines[$item_key]['tax'];
                             }
                         }
-                        $this_total_refunded_quantity = $this_total_refunded_quantity;
                         if ( isset( $item_data['quantity'] ) ) {
                             $this_quantity2 = $item_data['quantity'] - $this_total_refunded_quantity;
                         }
@@ -2537,6 +2588,12 @@ if ( !function_exists( 'wcusage_get_order_calculate_data' ) ) {
                             } else {
                                 unset($commission_summary[$this_product_id]['gift_card']);
                             }
+                            $commission_summary_products[$this_product_id] = true;
+                        } elseif ( $this_total_refunded_quantity > 0 && !isset( $commission_summary_products[$this_product_id] ) && is_array( $commission_summary ) ) {
+                            // Refunded in full: the row an earlier calculation saved for it goes,
+                            // or the breakdown keeps listing commission the line no longer earns.
+                            // (Unless another line of the same product has just written the row.)
+                            unset($commission_summary[$this_product_id]);
                         }
                     }
                 }

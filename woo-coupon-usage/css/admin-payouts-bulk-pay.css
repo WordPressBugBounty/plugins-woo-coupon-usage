@@ -1,5 +1,8 @@
-.wcu-bulk-pay-wrap {
-  max-width: 1280px;
+/* Doubled class: the .wcu-bulk-pay-panel rules further down would win otherwise. */
+.wcu-bulk-pay-panel.wcu-bulk-pay-context {
+  background: #f9fafb;
+  margin-bottom: 24px;
+  padding: 18px 20px;
 }
 
 .wcu-bulk-pay-header {
@@ -24,14 +27,14 @@
   display: grid;
   gap: 12px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 16px 0;
+  margin: 0 0 16px;
 }
 
 .wcu-bulk-pay-stat,
 .wcu-bulk-pay-panel {
   background: #fff;
-  border: 1px solid #dcdcde;
-  border-radius: 4px;
+  border: 1px solid #e5e7eb;
+  border-radius: 5px;
   box-sizing: border-box;
 }
 

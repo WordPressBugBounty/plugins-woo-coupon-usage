@@ -1065,24 +1065,18 @@ function wcusage_admin_new_registration_page() {
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
     ?>
 
-  <div class="wcusage-page">
-
-    <h1 id="wcu-add-new-affiliate"><?php 
-    echo sprintf( esc_html__( 'Add New %s', 'woo-coupon-usage' ), esc_html( wcusage_get_affiliate_text( __( 'Affiliate', 'woo-coupon-usage' ) ) ) );
-    ?></h1>
-
-    <p>
-      <?php 
-    echo sprintf( esc_html__( 'Use this form to create a new %s registration.', 'woo-coupon-usage' ), esc_html( wcusage_get_affiliate_text( __( 'affiliate', 'woo-coupon-usage' ) ) ) );
+  <?php 
+    wcusage_admin_page_title( sprintf( __( 'Add New %s', 'woo-coupon-usage' ), wcusage_get_affiliate_text( __( 'Affiliate', 'woo-coupon-usage' ) ) ), sprintf( esc_html__( 'Use this form to create a new %s registration.', 'woo-coupon-usage' ), esc_html( wcusage_get_affiliate_text( __( 'affiliate', 'woo-coupon-usage' ) ) ) ) . ' ' . esc_html__( 'If the user does not exist, a new one will be created.', 'woo-coupon-usage' ), array(array(
+        'label' => sprintf( __( 'Manage %s', 'woo-coupon-usage' ), wcusage_get_affiliate_text( __( 'Affiliates', 'woo-coupon-usage' ), true ) ),
+        'url'   => admin_url( 'admin.php?page=wcusage_affiliates' ),
+        'icon'  => 'fa-solid fa-users',
+    )) );
     ?>
-    </p>
 
-    <p><?php 
+  <div class="wcusage-page" id="wcu-add-new-affiliate">
+
+    <p class="wcusage-tools-note"><span class="fa-solid fa-circle-info" aria-hidden="true"></span> <?php 
     echo sprintf( esc_html__( 'When completing this form, it will automatically submit an approved %s registration for that user, automatically creating the coupon and assigning them to it.', 'woo-coupon-usage' ), esc_html( wcusage_get_affiliate_text( __( 'affiliate', 'woo-coupon-usage' ) ) ) );
-    ?></p>
-    
-    <p><?php 
-    echo esc_html__( 'If the user does not exist, a new one will be created.', 'woo-coupon-usage' );
     ?></p>
 
     <!-- Notices -->

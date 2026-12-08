@@ -37,37 +37,38 @@ class wcusage_clicks_List_Table extends WP_List_Table {
           if (isset($item[$column_name]) && $item[$column_name] != 0) {
               $coupon_info = wcusage_get_coupon_info_by_id($item[$column_name]);
               $uniqueurl = $coupon_info[4];
-              return "<a href='" . esc_url($uniqueurl) . "' target='_blank' title='" . esc_attr( sprintf(__('View %s Dashboard', 'woo-coupon-usage'), wcusage_get_affiliate_text(__( 'Affiliate', 'woo-coupon-usage' ))) ) . "'>"
+              return "<span class='wcu-clicks-coupon'><a href='" . esc_url($uniqueurl) . "' target='_blank' title='" . esc_attr( sprintf(__('View %s Dashboard', 'woo-coupon-usage'), wcusage_get_affiliate_text(__( 'Affiliate', 'woo-coupon-usage' ))) ) . "'>"
                   . esc_html( get_the_title($item[$column_name]) )
-                  . "</a> <a href='" . esc_url(admin_url('post.php?post=' . absint($item[$column_name]) . '&action=edit&classic-editor')) . "' target='_blank' title='" . esc_attr( __('Edit Coupon', 'woo-coupon-usage') ) . "'>"
-                  . "<span class='dashicons dashicons-edit-page' style='font-size: 12px; margin-top: 5px; display: inline-block; width: 12px;'></span></a>"
-                  . "<a href='" . esc_url(admin_url('admin.php?page=wcusage_clicks&coupon=' . rawurlencode( get_the_title($item[$column_name]) ))) . "' title='" . esc_attr( __('View all visits for this coupon.', 'woo-coupon-usage') ) . "'>"
-                  . "<span class='dashicons dashicons-search' style='font-size: 12px; margin-top: 5px;'></span></a>";
+                  . "</a><a href='" . esc_url(admin_url('post.php?post=' . absint($item[$column_name]) . '&action=edit&classic-editor')) . "' target='_blank' class='wcu-clicks-icon-link' title='" . esc_attr( __('Edit Coupon', 'woo-coupon-usage') ) . "'>"
+                  . "<i class='fa-solid fa-pen-to-square' aria-hidden='true'></i></a>"
+                  . "<a href='" . esc_url(admin_url('admin.php?page=wcusage_clicks&coupon=' . rawurlencode( get_the_title($item[$column_name]) ))) . "' class='wcu-clicks-icon-link' title='" . esc_attr( __('View all visits for this coupon.', 'woo-coupon-usage') ) . "'>"
+                  . "<i class='fa-solid fa-magnifying-glass' aria-hidden='true'></i></a></span>";
           } else {
-              return "";
+              return "<span class='wcu-clicks-empty'>&mdash;</span>";
           }
         case 'campaign':
           if (!empty($item[$column_name])) {
-              return esc_html( ucfirst($item[$column_name]) )
-                  . "<a href='" . esc_url(admin_url('admin.php?page=wcusage_clicks&campaign=' . rawurlencode( $item[$column_name] ))) . "' title='" . esc_attr( __('View all visits for this campaign name.', 'woo-coupon-usage') ) . "'>"
-                  . "<span class='dashicons dashicons-search' style='font-size: 12px; margin-top: 5px;'></span></a>";
+              return "<span class='wcu-clicks-coupon'>" . esc_html( ucfirst($item[$column_name]) )
+                  . "<a href='" . esc_url(admin_url('admin.php?page=wcusage_clicks&campaign=' . rawurlencode( $item[$column_name] ))) . "' class='wcu-clicks-icon-link' title='" . esc_attr( __('View all visits for this campaign name.', 'woo-coupon-usage') ) . "'>"
+                  . "<i class='fa-solid fa-magnifying-glass' aria-hidden='true'></i></a></span>";
           } else {
-              return "---";
+              return "<span class='wcu-clicks-empty'>&mdash;</span>";
           }
         case 'page':
-  				if(isset($item[$column_name])) {
+          $page_title = ! empty( $item[$column_name] ) ? get_the_title( $item[$column_name] ) : '';
+  				if ( '' !== $page_title ) {
             return "<a href='".esc_url(get_permalink($item[$column_name]))."' target='_blank' title='".esc_attr( __( 'View Landing Page', 'woo-coupon-usage' ) )."'>"
-            . esc_html( get_the_title($item[$column_name]) ) . "</a>";
+            . esc_html( $page_title ) . "</a>";
           } else {
-            return "";
+            return "<span class='wcu-clicks-empty'>&mdash;</span>";
           }
         case 'referrer':
           if (!empty($item[$column_name])) {
-              return esc_html( $item[$column_name] )
-                  . "<a href='".esc_url(admin_url('admin.php?page=wcusage_clicks&referrer=' . rawurlencode( $item[$column_name] )))."' title='" . esc_attr( __('View all visits for this referrer.', 'woo-coupon-usage') ) . "'>"
-                  . "<span class='dashicons dashicons-search' style='font-size: 12px; margin-top: 5px;'></span></a>";
+              return "<span class='wcu-clicks-referrer'>" . esc_html( $item[$column_name] ) . "</span>"
+                  . "<a href='".esc_url(admin_url('admin.php?page=wcusage_clicks&referrer=' . rawurlencode( $item[$column_name] )))."' class='wcu-clicks-icon-link' title='" . esc_attr( __('View all visits for this referrer.', 'woo-coupon-usage') ) . "'>"
+                  . "<i class='fa-solid fa-magnifying-glass' aria-hidden='true'></i></a>";
           } else {
-              return "";
+              return "<span class='wcu-clicks-empty'>&mdash;</span>";
           }
 				case 'ipaddress':
   				if(isset($item[$column_name])) {
@@ -82,25 +83,25 @@ class wcusage_clicks_List_Table extends WP_List_Table {
               $blacklist_button_part3 = esc_html__( 'Add to Blacklist', 'woo-coupon-usage' );
             }
 
-            $blacklist_button = '<form method="post" id="submitclick" style="display: inline-block;">
+            $blacklist_button = '<form method="post" class="wcu-clicks-inline-form">
   					'.$blacklist_button_part1.'
-            '.wp_nonce_field( 'blacklist_url' ).'
-            <button type="submit" name="submitclickblacklistip" class="payout-action-blacklistip" style="padding: 0; background: transparent; border: 0;" title="'.$blacklist_button_part3.'">
+            '.wp_nonce_field( 'blacklist_url', '_wpnonce', true, false ).'
+            <button type="submit" name="submitclickblacklistip" class="payout-action-blacklistip wcu-clicks-icon-link" title="'.$blacklist_button_part3.'">
                '.$blacklist_button_part2.'
             </button>
             </form>';
 
             if( wcusage_is_customer_blacklisted($item[$column_name]) ) {
 
-              return '<span style="color: red;" title="This visitor is blacklisted from using affiliate coupons.">' . esc_html($item[$column_name]) . " " . $blacklist_button . '</span>';
+              return '<span class="wcu-clicks-ip wcu-clicks-blacklisted" title="' . esc_attr__( 'This visitor is blacklisted from using affiliate coupons.', 'woo-coupon-usage' ) . '">' . esc_html($item[$column_name]) . $blacklist_button . '</span>';
 
             } else {
 
-              return esc_html($item[$column_name]) . " " . $blacklist_button;
+              return '<span class="wcu-clicks-ip">' . esc_html($item[$column_name]) . $blacklist_button . '</span>';
             }
 
           } else {
-            return "";
+            return "<span class='wcu-clicks-empty'>&mdash;</span>";
           }
   			case 'converted':
   				if($item[$column_name] == 1) {
@@ -111,26 +112,26 @@ class wcusage_clicks_List_Table extends WP_List_Table {
               if($theorder) {
                 $theordertotal = $theorder->get_formatted_order_total($item['orderid']);
               }
-              $orderinfo = "<br/><a href='".esc_url( get_edit_post_link($item['orderid']) )."'>#" . absint( $item['orderid'] ) . "</a> (" . wp_kses_post( $theordertotal ) . ")";
+              $orderinfo = "<span class='wcu-clicks-order'><a href='".esc_url( get_edit_post_link($item['orderid']) )."'>#" . absint( $item['orderid'] ) . "</a> (" . wp_kses_post( $theordertotal ) . ")</span>";
             }
-  					return '<span class="dashicons dashicons-yes-alt" style="color: green;"></span> ' . esc_html__( 'Yes', 'woo-coupon-usage' ) . $orderinfo;
+  					return '<span class="wcu-clicks-badge is-yes"><i class="fa-solid fa-check" aria-hidden="true"></i> ' . esc_html__( 'Yes', 'woo-coupon-usage' ) . '</span>' . $orderinfo;
   				} else {
-  					return '<span class="dashicons dashicons-dismiss" style="color: red;"></span> ' . esc_html__( 'No', 'woo-coupon-usage' );
+  					return '<span class="wcu-clicks-badge is-no">' . esc_html__( 'No', 'woo-coupon-usage' ) . '</span>';
   				}
   			case 'date':
   				$thedatetime = strtotime($item[$column_name]);
-  				return date_i18n("M jS, Y (g:ia)", $thedatetime);
+  				return '<span class="wcu-clicks-date">' . esc_html( date_i18n( 'M jS, Y', $thedatetime ) ) . '</span><span class="wcu-clicks-time">' . esc_html( date_i18n( 'g:ia', $thedatetime ) ) . '</span>';
   			case 'action1':
 					?>
-					<form method="post" id="submitclick">
-					<input type="text" id="wcu-id" name="wcu-id" value="<?php echo esc_attr($item['id']); ?>" style="display: none;">
-					<input type="text" id="wcu-status-delete" name="wcu-status-delete" value="cancel" style="display: none;">
+					<form method="post" class="wcu-clicks-inline-form">
+					<input type="text" name="wcu-id" value="<?php echo esc_attr($item['id']); ?>" style="display: none;">
+					<input type="text" name="wcu-status-delete" value="cancel" style="display: none;">
           <?php wp_nonce_field( 'delete_url' ); ?>
 
           <button onClick="return confirm('Are you sure you want to delete visit #<?php echo esc_attr($item['id']); ?>?');"
             title="<?php echo esc_html__( 'Delete this visit.', 'woo-coupon-usage' ); ?>"
-          type="submit" name="submitclickdelete" style="padding: 0; background: 0; border: 0; cursor: pointer; margin-bottom: 5px; color: #B52828;">
-            <i class="fa-solid fa-trash-can"></i> <?php echo esc_html__( 'Delete', 'woo-coupon-usage' ); ?>
+          type="submit" name="submitclickdelete" class="wcu-clicks-delete">
+            <i class="fa-solid fa-trash-can" aria-hidden="true"></i> <?php echo esc_html__( 'Delete', 'woo-coupon-usage' ); ?>
           </button>
 
 					</form>

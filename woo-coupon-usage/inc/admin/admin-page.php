@@ -16,287 +16,79 @@ $registration_shortcode_page = wcusage_get_registration_shortcode_page('0');
 <?php wcusage_enqueue_font_awesome(); ?>
 
 <style>
-.wcusage-admin-page-help-col { width: calc(50% - 80px); margin: 10px; padding: 20px 30px; background: #fff; float: left; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: box-shadow 0.2s ease, border-color 0.2s ease; }
-.wcusage-admin-page-help-col:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-color: #d0d5dd; }
-.wcusage-admin-page-help-col2 { width: calc(50% - 80px); float: left; }
-.wcusage-admin-page-help-col3 { width: 100%; margin: 10px; padding: 20px 30px; background: #fff; float: left; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: box-shadow 0.2s ease, border-color 0.2s ease; }
-.wcusage-admin-page-help-col3:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-color: #d0d5dd; }
-@media screen and (max-width: 1040px) { .wcusage-admin-page-help-col, .wcusage-admin-page-help-col2 { width: calc(100% - 76px); } }
-strong { color: #00a32a; font-size: 16px; }
+.wcusage-help-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+@media screen and (max-width: 1100px) { .wcusage-help-grid { grid-template-columns: minmax(0, 1fr); } }
+.wcusage-help-page .wcusage-page { margin: 0 0 20px 0; }
+.wcusage-help-page .wcusage-page > h2 { font-size: 18px; font-weight: 600; color: #1d2327; margin: 0 0 16px 0; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; }
+.wcusage-help-intro { font-size: 14px; color: #1d2327; margin: 0 0 18px 0; }
+.wcusage-help-pages { display: grid; gap: 12px; margin-bottom: 24px; }
+.wcusage-help-pages > div { padding: 12px 16px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 5px; }
+.wcusage-help-pages strong { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: #50575e; margin-bottom: 4px; }
+.wcusage-help-guide { line-height: 1.6; color: #3c434a; }
+.wcusage-help-guide strong { color: #1d2327; font-size: 15px; font-weight: 600; }
+.wcusage-help-guide h1 { font-size: 18px; font-weight: 600; color: #1d2327; }
+.wcusage-help-guide .dashicons-arrow-right { color: #8c8f94; }
+.wcusage-help-guide hr { border: 0; border-top: 1px solid #e5e7eb; margin: 16px 0; }
+.wcusage-quicklinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media screen and (max-width: 600px) { .wcusage-quicklinks { grid-template-columns: minmax(0, 1fr); } }
 .wcusage-quicklink {
-	display: block;
-	width: calc(50% - 12px);
-	padding: 20px 0;
-	margin: 5px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 12px 16px;
 	background: #fff;
-	float: left;
-	border-radius: 10px;
-	text-align: center;
+	border: 1px solid #e5e7eb;
+	border-radius: 5px;
 	color: #1d2327;
-	font-size: 24px;
+	font-size: 14px;
 	font-weight: 600;
 	text-decoration: none;
-	border: 1px solid #e5e7eb;
 	box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 	transition: all 0.2s ease;
 }
-.wcusage-quicklink:hover {
-	border-color: #2271b1;
-	box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-	color: #2271b1;
-	transform: translateY(-1px);
-}
-@media screen and (max-width: 1690px) {
-	.wcusage-quicklink {
-		font-size: 20px;
-	}
-}
-@media screen and (max-width: 1260px) {
-	.wcusage-quicklink {
-		width: calc(100% - 12px);
-	}
-}
-h2 { font-size: 22px; }
-
-/* Modern styling for affiliate view */
-.wcusage-tabs {
-    margin-bottom: 30px;
-    border-bottom: 1px solid #e5e7eb;
-    background: #f9fafb;
-    padding: 0 20px;
-    border-radius: 10px 10px 0 0;
-}
-.wcusage-tabs .nav-tab {
-    background: transparent;
-    border: none;
-    border-bottom: 3px solid transparent;
-    padding: 15px 25px;
-    margin-right: 5px;
-    text-decoration: none;
-    color: #646970;
-    border-radius: 0;
-    transition: all 0.2s ease;
-    font-weight: 500;
-    font-size: 14px;
-}
-.wcusage-tabs .nav-tab:hover {
-    background: rgba(34, 113, 177, 0.06);
-    color: #135e96;
-}
-.wcusage-tabs .nav-tab-active {
-    background: #fff;
-    border-bottom: 3px solid #2271b1;
-    color: #2271b1;
-    margin-bottom: -1px;
-    font-weight: 600;
-}
-.wcusage-tab-content {
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-top: none;
-    padding: 30px;
-    border-radius: 0 0 10px 10px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-}
-.tab-content {
-    display: none;
-}
-.tab-content.active {
-    display: block;
-}
-.tab-content h3 {
-    margin-top: 0;
-    margin-bottom: 25px;
-    color: #1d2327;
-    font-size: 1.5em;
-    font-weight: 600;
-    border-bottom: 1px solid #e5e7eb;
-    padding-bottom: 10px;
-}
-.wcusage-coupon-dropdown {
-    margin-bottom: 25px;
-    background: #f9fafb;
-    padding: 20px;
-    border-radius: 10px;
-    border: 1px solid #e5e7eb;
-}
-.wcusage-coupon-dropdown label {
-    font-weight: 600;
-    margin-right: 15px;
-    color: #50575e;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-.wcusage-coupon-dropdown select {
-    padding: 6px 10px;
-    border: 1px solid #d0d5dd;
-    border-radius: 6px;
-    background: #fff;
-    font-size: 13px;
-    min-width: 200px;
-    min-height: 36px;
-    transition: border-color 0.2s ease;
-}
-.wcusage-coupon-dropdown select:focus {
-    outline: none;
-    border-color: #2271b1;
-    box-shadow: 0 0 0 2px rgba(34, 113, 177, 0.25);
-}
-
-/* Modern table styling */
-.wp-list-table {
-    border-collapse: separate;
-    border-spacing: 0;
-    width: 100%;
-    margin-top: 25px;
-    background: #fff;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    border: 1px solid #e5e7eb;
-}
-.wp-list-table th,
-.wp-list-table td {
-    padding: 12px 16px;
-    text-align: left;
-    border-bottom: 1px solid #f0f0f1;
-}
-.wp-list-table th {
-    background: #f9fafb;
-    color: #50575e;
-    font-weight: 600;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    border: none;
-    border-bottom: 1px solid #e5e7eb;
-}
-.wp-list-table tr:hover {
-    background: #f9fafb;
-}
-.wp-list-table .striped > tbody > tr:nth-child(odd) {
-    background: #fafbfc;
-}
-.wp-list-table .striped > tbody > tr:nth-child(odd):hover {
-    background: #f9fafb;
-}
-
-/* Enhanced visits table styling */
-.wcusage-visits-table .dashicons {
-    vertical-align: middle;
-    margin-right: 8px;
-}
-.wcusage-visits-table code {
-    background: #f9fafb;
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-    font-size: 12px;
-    color: #374151;
-    border: 1px solid #e5e7eb;
-}
-.wcusage-visits-table .button-small {
-    padding: 6px 12px;
-    font-size: 12px;
-    line-height: 1.4;
-    border-radius: 6px;
-    border: 1px solid #2271b1;
-    background: linear-gradient(135deg, #2271b1, #135e96);
-    color: #fff;
-    text-decoration: none;
-    transition: all 0.15s ease;
-}
-.wcusage-visits-table .button-small:hover {
-    background: linear-gradient(135deg, #135e96, #0a4b78);
-    border-color: #0a4b78;
-    text-decoration: none;
-}
-.wcusage-visits-table em {
-    color: #646970;
-    font-style: italic;
-}
-.wcusage-visits-table a {
-    text-decoration: none;
-    color: #2271b1;
-    transition: color 0.3s ease;
-}
-.wcusage-visits-table a:hover {
-    text-decoration: underline;
-    color: #135e96;
-}
-
-/* Action buttons styling */
-.wcusage-visits-table .payout-action-blacklistip {
-    background: #dc2626;
-    border-color: #dc2626;
-    color: #fff;
-}
-.wcusage-visits-table .payout-action-blacklistip:hover {
-    background: #b91c1c;
-    border-color: #b91c1c;
-}
-
-/* Notice styling */
-.notice {
-    border-radius: 10px;
-    border-left: 4px solid #2271b1;
-    background: #f0f6fc;
-    color: #1d2327;
-    padding: 15px 20px;
-    margin: 20px 0;
-}
-.notice-success {
-    border-left-color: #00a32a;
-    background: #edfaef;
-    color: #1d2327;
-}
-.notice-error {
-    border-left-color: #dc2626;
-    background: #fef2f2;
-    color: #1d2327;
-}
-
-/* Responsive improvements */
-@media screen and (max-width: 768px) {
-    .wcusage-tab-content {
-        padding: 20px 15px;
-    }
-    .wp-list-table th,
-    .wp-list-table td {
-        padding: 10px 12px;
-        font-size: 14px;
-    }
-    .wcusage-tabs {
-        padding: 0 10px;
-    }
-    .wcusage-tabs .nav-tab {
-        padding: 12px 15px;
-        font-size: 13px;
-    }
-}
+.wcusage-quicklink::after { content: "\2192"; color: #a7aaad; transition: color 0.2s ease, transform 0.2s ease; }
+.wcusage-quicklink:hover { border-color: #2271b1; color: #2271b1; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.wcusage-quicklink:hover::after { color: #2271b1; transform: translateX(2px); }
+.wcusage-quicklink:focus { box-shadow: 0 0 0 2px #2271b1; outline: none; }
+.wcusage-quicklink.is-locked { opacity: 0.5; pointer-events: none; }
+.wcusage-quicklink.is-wide { grid-column: 1 / -1; }
+.wcusage-help-news p { margin: 0 0 14px 0; }
+.wcusage-help-news p strong a { font-size: 14px; font-weight: 600; text-decoration: none; }
+.wcusage-help-news small { color: #646970; }
 </style>
 
-<div class="wrap plugin-settings">
-	
-	<div class="wcusage-admin-page-help-col" style="width: calc(100% - 76px);">
-	<img src="<?php echo esc_url( WCUSAGE_UNIQUE_PLUGIN_URL . 'images/coupon-affiliates-logo.png' ); ?>" alt="Coupon Affiliates" style="display: block; width: 100%; max-width: 550px; text-align: center; margin: 10px auto 20px auto;">
+<div class="wrap wcusage-admin-page wcusage-help-page">
 
-	<p style="text-align: center; font-weight: bold;"><?php echo esc_html__( "Create a coupon based affiliate program for your WooCommerce website, and view coupon usage statistics.", "woo-coupon-usage" ); ?></p>
+	<?php do_action( 'wcusage_hook_dashboard_page_header', '' ); ?>
 
-	<p style="text-align: center; margin: 0; margin-bottom: 10px;">Website: <a href="https://couponaffiliates.com" target="_blank">www.couponaffiliates.com</a> | Follow us on Twitter <a href="https://twitter.com/CouponAffs" target="_blank">@CouponAffs</a> to keep up to date with new plugin features.</p>
+	<?php
+	wcusage_admin_page_title(
+		__( 'Instructions & Plugin Details', 'woo-coupon-usage' ),
+		esc_html__( "Create a coupon based affiliate program for your WooCommerce website, and view coupon usage statistics.", "woo-coupon-usage" ),
+		array(
+			array(
+				'label' => __( 'Setup Guide', 'woo-coupon-usage' ),
+				'url'   => 'https://couponaffiliates.com/docs/setup-guide-free?utm_source=dashboard-link&utm_medium=getting-started',
+				'icon'   => 'fa-solid fa-book-open',
+				'target' => '_blank',
+			),
+			array(
+				'label' => __( 'Setup Wizard', 'woo-coupon-usage' ),
+				'url'   => admin_url( 'admin.php?page=wcusage_setup' ),
+				'icon'  => 'fa-solid fa-wand-magic-sparkles',
+			),
+		)
+	);
+	?>
 
-	</div>
+	<div class="wcusage-help-grid">
 
-	<div style="clear: both;"></div>
-
-	<div class="wcusage-admin-page-help-col">
+	<div class="wcusage-page">
 
 		<h2><?php echo esc_html__( "Getting Started", "woo-coupon-usage" ); ?></h2>
 
-    <p style="font-weight: bold; font-size: 15px;">Need help with setup? Follow our step-by-step setup guide (<a href="https://couponaffiliates.com/docs/setup-guide-free?utm_source=dashboard-link&amp;utm_medium=getting-started" target="_blank">click here</a>), or see a list of instructions below.</p>
-
-    <hr/><br/>
+		<p class="wcusage-help-intro">Need help with setup? Follow our step-by-step setup guide (<a href="https://couponaffiliates.com/docs/setup-guide-free?utm_source=dashboard-link&amp;utm_medium=getting-started" target="_blank">click here</a>), or see a list of instructions below.</p>
 
 		<?php if(!$coupon_shortcode_page) {
 
@@ -305,31 +97,32 @@ h2 { font-size: 22px; }
 
 		} else { ?>
 
-		<?php echo esc_html__( "Affiliate dashboard page", "woo-coupon-usage" ); ?>:<br/><a href="<?php echo esc_url($coupon_shortcode_page); ?>" target="_blank"><?php echo esc_url($coupon_shortcode_page); ?></a>
-		<br/><br/>
-
-  		<?php echo esc_html__( "Affiliate registration page", "woo-coupon-usage" ); ?>:<br/><a href="<?php echo esc_url($registration_shortcode_page); ?>" target="_blank"><?php echo esc_url($registration_shortcode_page); ?></a>
-  		<br/>
+		<div class="wcusage-help-pages">
+			<div>
+				<strong><?php echo esc_html__( "Affiliate dashboard page", "woo-coupon-usage" ); ?></strong>
+				<a href="<?php echo esc_url($coupon_shortcode_page); ?>" target="_blank"><?php echo esc_url($coupon_shortcode_page); ?></a>
+			</div>
+			<div>
+				<strong><?php echo esc_html__( "Affiliate registration page", "woo-coupon-usage" ); ?></strong>
+				<a href="<?php echo esc_url($registration_shortcode_page); ?>" target="_blank"><?php echo esc_url($registration_shortcode_page); ?></a>
+			</div>
+		</div>
 
 		<?php } ?>
 
-    <br/>
-
-    <h1><?php echo esc_html__( 'Instructions & Plugin Details', 'woo-coupon-usage' ); ?></h1>
-
-    <hr/>
-
-		<?php echo wp_kses_post(wcusage_how_to_use_content()); ?>
+		<div class="wcusage-help-guide">
+			<?php echo wp_kses_post(wcusage_how_to_use_content()); ?>
+		</div>
 
 	</div>
 
-	<div class="wcusage-admin-page-help-col2">
+	<div class="wcusage-help-side">
 
-		<div class="wcusage-admin-page-help-col3">
-
-		<div style="clear: both;"></div>
+		<div class="wcusage-page">
 
 		<h2><?php echo esc_html__( "Admin Quicklinks", "woo-coupon-usage" ); ?></h2>
+
+		<div class="wcusage-quicklinks">
 
 		<a href="<?php echo esc_url(admin_url('admin.php?page=wcusage_settings')); ?>" class="wcusage-quicklink">
 			<?php echo esc_html__( "Plugin Settings", "woo-coupon-usage" ); ?>
@@ -339,11 +132,7 @@ h2 { font-size: 22px; }
 			<?php echo esc_html__( "Coupons List", "woo-coupon-usage" ); ?>
 		</a>
 
-		<a href="<?php echo esc_url(admin_url('admin.php?page=wcusage_payouts')); ?>" class="wcusage-quicklink"
-			<?php if ( !wcu_fs()->can_use_premium_code() ) { ?>
-				style="opacity: 0.5; pointer-events: none;"
-			<?php } ?>
-			>
+		<a href="<?php echo esc_url(admin_url('admin.php?page=wcusage_payouts')); ?>" class="wcusage-quicklink<?php echo ! wcu_fs()->can_use_premium_code() ? ' is-locked' : ''; ?>">
 			<?php echo esc_html__( "Commission Payouts", "woo-coupon-usage" ); ?> <?php if ( !wcu_fs()->can_use_premium_code() ) { ?>(Pro)<?php } ?>
 		</a>
 
@@ -351,11 +140,7 @@ h2 { font-size: 22px; }
 			<?php echo esc_html__( "Affiliate Dashboard URLs", "woo-coupon-usage" ); ?>
 		</a>
 
-		<a href="<?php echo esc_url(admin_url('admin.php?page=wcusage_registrations')); ?>" class="wcusage-quicklink"
-			<?php if ( !wcu_fs()->can_use_premium_code() ) { ?>
-				style="opacity: 0.5; pointer-events: none;"
-			<?php } ?>
-			>
+		<a href="<?php echo esc_url(admin_url('admin.php?page=wcusage_registrations')); ?>" class="wcusage-quicklink<?php echo ! wcu_fs()->can_use_premium_code() ? ' is-locked' : ''; ?>">
 			<?php echo esc_html__( "Affiliate Registrations", "woo-coupon-usage" ); ?> <?php if ( !wcu_fs()->can_use_premium_code() ) { ?>(Pro)<?php } ?>
 		</a>
 
@@ -363,14 +148,15 @@ h2 { font-size: 22px; }
 			<?php echo esc_html__( "Reports & Analytics", "woo-coupon-usage" ); ?>
 		</a>
 
-		<div style="clear: both;"></div>
-		<br/>
+		</div>
 
 		</div>
 
-		<div class="wcusage-admin-page-help-col3">
+		<div class="wcusage-page">
 
 		<h2><?php echo esc_html__( "Other Useful Links", "woo-coupon-usage" ); ?></h2>
+
+		<div class="wcusage-quicklinks">
 
 		<?php if ( wcu_fs()->can_use_premium_code() ) { ?>
 			<a href="<?php echo esc_url(admin_url('admin.php?page=wcusage-contact')); ?>" class="wcusage-quicklink" target="_blank">
@@ -384,26 +170,25 @@ h2 { font-size: 22px; }
 			<?php echo esc_html__( "Your Account", "woo-coupon-usage" ); ?>
 		</a>
 
-		<a href="https://couponaffiliates.com/docs" target="_blank" class="wcusage-quicklink" target="_blank">
+		<a href="https://couponaffiliates.com/docs" target="_blank" class="wcusage-quicklink">
 			<?php echo esc_html__( "Help Documentation", "woo-coupon-usage" ); ?>
 		</a>
 
-		<a href="https://twitter.com/CouponAffs" target="_blank" class="wcusage-quicklink" target="_blank">
+		<a href="https://twitter.com/CouponAffs" target="_blank" class="wcusage-quicklink">
 			Twitter/X @CouponAffs
 		</a>
 
 		<?php if ( !wcu_fs()->can_use_premium_code() ) { ?>
-		<a href="<?php echo esc_url(admin_url('admin.php?page=wcusage-pricing&trial=true')); ?>" target="_blank" class="wcusage-quicklink" style="width: calc(100% - 12px);">
+		<a href="<?php echo esc_url(admin_url('admin.php?page=wcusage-pricing&trial=true')); ?>" target="_blank" class="wcusage-quicklink is-wide">
 			Try PRO free for 7 days!
 		</a>
 		<?php } ?>
 
-		<div style="clear: both;"></div>
-		<br/>
+		</div>
 
 		</div>
 
-		<div class="wcusage-admin-page-help-col3">
+		<div class="wcusage-page wcusage-help-news">
 
 		<h2><?php echo esc_html__( "Latest News & Updates", "woo-coupon-usage" ); ?></h2>
 
@@ -456,10 +241,13 @@ h2 { font-size: 22px; }
 			}
 		?>
 
-		<br/>
-		Follow us on Twitter <a href="https://twitter.com/CouponAffs" target="_blank">@CouponAffs</a> to keep up to date with the latest news, and new features.
+		<p style="margin-bottom: 0;">Follow us on Twitter <a href="https://twitter.com/CouponAffs" target="_blank">@CouponAffs</a> to keep up to date with the latest news, and new features.</p>
 
 		</div>
+
+	</div>
+
+	</div>
 
 </div>
 

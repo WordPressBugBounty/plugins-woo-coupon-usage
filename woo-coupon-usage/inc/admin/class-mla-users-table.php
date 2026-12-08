@@ -348,17 +348,32 @@ function wcusage_mla_users_page() {
     @media screen and (max-width: 782px) {
         .wcusage_mla_users_page_desc { display: inline-block; }
     }
+    .wcusage-mla-rebuild-form { float: right; display: flex; align-items: center; margin: 14px 0 0 15px; }
+    .wcusage-mla-rebuild-form .button .fa-solid { margin-right: 3px; }
+    @media screen and (max-width: 782px) {
+        .wcusage-mla-rebuild-form { float: none; justify-content: flex-end; margin: 10px 0 0; }
+    }
     </style>
     <div class="wrap wcusage-admin-page wcusage_users_page_header">
 
         <?php do_action( 'wcusage_hook_dashboard_page_header', ''); ?>
+
+        <?php if ( function_exists( 'wcusage_mla_refresh_all_parents' ) ) { ?>
+            <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wcusage-mla-rebuild-form"
+                onsubmit="return confirm('<?php echo esc_js( __( 'Recalculate the parent tiers of every sub-affiliate from their direct parent? Commission on future orders will follow the rebuilt tiers.', 'woo-coupon-usage' ) ); ?>');">
+                <input type="hidden" name="action" value="wcusage_mla_rebuild_parents" />
+                <?php wp_nonce_field( 'wcusage_mla_rebuild_parents' ); ?>
+                <button type="submit" class="button button-small"><span class="fa-solid fa-rotate"></span> <?php echo esc_html__( 'Rebuild Network Tiers', 'woo-coupon-usage' ); ?></button>
+                <?php echo wcusage_setting_info_icon( esc_html__( 'Recalculates every sub-affiliate\'s tier 2 and higher parents from their direct (tier 1) parent. Use this if parts of a network show the wrong parents, or after changing the number of MLA tiers. Past commission is not changed.', 'woo-coupon-usage' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper ?>
+            </form>
+        <?php } ?>
 
         <h1 class="wp-heading-inline wcusage-admin-title">
         <?php echo esc_html__('MLA Affiliate Users', 'woo-coupon-usage'); ?>
         <span class="wcusage-admin-title-buttons">
             <a href="<?php echo esc_url(admin_url('admin.php?page=wcusage_affiliates')); ?>" class="wcusage-settings-button"><?php echo sprintf(esc_html__('All %s Users', 'woo-coupon-usage'), esc_html(wcusage_get_affiliate_text(__( 'Affiliate', 'woo-coupon-usage' )))); ?> <span class="fa-solid fa-circle-arrow-right"></span></a>
         </span>
-        </h2>
+        </h1>
 
         <p class="wcusage_mla_users_page_desc"><?php echo esc_html__('This page shows affiliate users who have access to the Multi-Level Affiliate (MLA) system, along with their MLA statistics.', 'woo-coupon-usage'); ?></p>
 
@@ -378,13 +393,6 @@ function wcusage_mla_users_page() {
                     ) ); ?></p>
                 </div>
             <?php } ?>
-            <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin: 15px 0 0 0;"
-                onsubmit="return confirm('<?php echo esc_js( __( 'Recalculate the parent tiers of every sub-affiliate from their direct parent? Commission on future orders will follow the rebuilt tiers.', 'woo-coupon-usage' ) ); ?>');">
-                <input type="hidden" name="action" value="wcusage_mla_rebuild_parents" />
-                <?php wp_nonce_field( 'wcusage_mla_rebuild_parents' ); ?>
-                <button type="submit" class="button"><span class="fa-solid fa-rotate"></span> <?php echo esc_html__( 'Rebuild Network Tiers', 'woo-coupon-usage' ); ?></button>
-                <span class="description" style="margin-left: 8px;"><?php echo esc_html__( 'Recalculates every sub-affiliate\'s tier 2 and higher parents from their direct (tier 1) parent. Use this if parts of a network show the wrong parents, or after changing the number of MLA tiers. Past commission is not changed.', 'woo-coupon-usage' ); ?></span>
-            </form>
         <?php } ?>
 
         <!-- Load admin styles -->

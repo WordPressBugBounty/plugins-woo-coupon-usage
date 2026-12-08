@@ -18,9 +18,10 @@ return;
 	<?php do_action( 'wcusage_hook_dashboard_page_header', ''); ?>
 
 	<div class="wcu-page-header">
-		<h1><i class="fas fa-history" style="color: #2271b1; margin-right: 8px;"></i><?php echo esc_html( get_admin_page_title() ); ?></h1>
+		<h1><i class="fas fa-history" style="color: #2271b1; margin-right: 8px;"></i><?php echo esc_html__( 'Activity Log', 'woo-coupon-usage' ); ?></h1>
 		<p class="wcu-page-subtitle"><?php echo esc_html__( 'View a log of all activity in your affiliate program.', 'woo-coupon-usage' ); ?></p>
 	</div>
+	<hr class="wp-header-end">
 
 	<?php
 	if(isset($_POST['submit_days'])){
@@ -47,7 +48,7 @@ return;
 	$ListTable->prepare_items();
 	?>
 
-	<div style="margin-top: -30px;">
+	<div>
 		<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>">
 			<input type="hidden" name="page" value="<?php echo esc_attr( sanitize_text_field( wp_unslash( $_GET['page'] ) ) ); ?>" />
 			<?php $ListTable->display(); ?>

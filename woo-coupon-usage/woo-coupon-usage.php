@@ -4,7 +4,7 @@
 * Plugin Name: Coupon Affiliates for WooCommerce
 * Plugin URI: https://couponaffiliates.com
 * Description: The most powerful affiliate plugin for WooCommerce. Track commission, generate referral URLs, assign affiliate coupons, and display detailed stats.
-* Version: 8.8.0
+* Version: 8.8.1
 * Author: Elliot Sowersby, RelyWP
 * Author URI: https://couponaffiliates.com/
 * License: GPLv3
@@ -23,7 +23,7 @@ if ( !defined( 'ABSPATH' ) ) {
 }
 // Define plugin version constant
 if ( !defined( 'WCUSAGE_VERSION' ) ) {
-    define( 'WCUSAGE_VERSION', '8.8.0' );
+    define( 'WCUSAGE_VERSION', '8.8.1' );
 }
 if ( function_exists( 'wcu_fs' ) ) {
     wcu_fs()->set_basename( false, __FILE__ );
@@ -606,14 +606,17 @@ if ( function_exists( 'wcu_fs' ) ) {
     /*** Enqueue Font Awesome on relevant admin pages (including Statements/Bonuses CPTs) ***/
     function wcusage_enqueue_font_awesome_admin(  $hook  ) {
         $should_enqueue = false;
-        // Load on specific plugin admin pages
-        if ( isset( $_GET['page'] ) && $_GET['page'] === 'wcusage-account' ) {
+        // Load on every plugin menu page: the header menu shown at the top of
+        // each one uses these icons, and some pages never enqueued it themselves.
+        $page = ( isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '' );
+        $pages = apply_filters( 'wcusage_admin_asset_pages', array('signup-page-generator') );
+        if ( $page && (strpos( $page, 'wcusage' ) === 0 || in_array( $page, $pages, true )) ) {
             $should_enqueue = true;
         }
-        // Also load on the Statements and Bonuses custom post type admin screens (list, add, edit)
+        // Also load on the plugin's custom post type admin screens (list, add, edit)
         if ( !$should_enqueue && function_exists( 'get_current_screen' ) ) {
             $screen = get_current_screen();
-            if ( $screen && isset( $screen->post_type ) && ('wcu-statements' === $screen->post_type || 'wcu-bonuses' === $screen->post_type || 'wcu-creatives' === $screen->post_type) ) {
+            if ( $screen && isset( $screen->post_type ) && ('wcu-statements' === $screen->post_type || 'wcu-bonuses' === $screen->post_type || 'wcu-creatives' === $screen->post_type || 'wcu-short-url' === $screen->post_type) ) {
                 $should_enqueue = true;
             }
         }

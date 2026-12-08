@@ -31,38 +31,43 @@ function wcusage_bulk_assign_coupons_page() {
     $nonce = wp_create_nonce('bulk_assign_coupons');
     ?>
 
-    <div class="wrap wcusage-admin-page">
-        <?php do_action( 'wcusage_hook_dashboard_page_header', ''); ?>
-    </div>
+    <?php wcusage_enqueue_font_awesome(); ?>
 
-    <div class="wrap wcusage-tools">
-        <h2><?php echo esc_html__('Bulk Assign: Coupons to Orders', 'woo-coupon-usage'); ?></h2>
-        <p></p>
-        <p><?php echo esc_html__('Bulk assign affiliate coupons to orders. Enter the order ID and the corresponding coupon code to assign the coupon to the order.', 'woo-coupon-usage'); ?></p>
-        <p><?php echo esc_html__('This will not apply the coupon discount to the order, it simply links the coupon/affiliate to that order for them to earn commission for it.', 'woo-coupon-usage'); ?></p>
+    <div class="wrap wcusage-admin-page">
+
+        <?php do_action( 'wcusage_hook_dashboard_page_header', ''); ?>
+
+        <?php
+        wcusage_admin_page_title(
+            __( 'Bulk Assign: Coupons to Orders', 'woo-coupon-usage' ),
+            esc_html__( 'Bulk assign affiliate coupons to orders. Enter the order ID and the corresponding coupon code to assign the coupon to the order.', 'woo-coupon-usage' ),
+            array( wcusage_admin_back_to_tools_action() )
+        );
+        ?>
+
+    <div class="wcusage-tools wcusage-page">
+        <p class="wcusage-tools-note"><span class="fa-solid fa-circle-info" aria-hidden="true"></span> <?php echo esc_html__('This will not apply the coupon discount to the order, it simply links the coupon/affiliate to that order for them to earn commission for it.', 'woo-coupon-usage'); ?></p>
         <form id="bulk-assign-coupon-form" method="POST" enctype="multipart/form-data">
             <input type="hidden" name="action" value="assign_coupons">
             <input type="hidden" name="_wpnonce" value="<?php echo esc_html($nonce); ?>">
-            <br />
-            <strong>Import (CSV):</strong> <input type="file" id="csv-upload" accept=".csv">
-            <br /><br />
+            <div class="wcusage-tools-import-row">
+                <strong><?php echo esc_html__( 'Import (CSV):', 'woo-coupon-usage' ); ?></strong> <input type="file" id="csv-upload" accept=".csv">
+            </div>
             <div class="wcu-scrollable-table">
                 <table id="wcusage-tools-rows" style="margin: 0;">
                     <tr style="text-align: left;">
                         <th><?php echo esc_html__('Order ID', 'woo-coupon-usage'); ?></th>
-                        <th>Coupon Code</th>
+                        <th><?php echo esc_html__( 'Coupon Code', 'woo-coupon-usage' ); ?></th>
                     </tr>
                     <?php wcusage_bulk_assign_coupons_fields(); ?>
                 </table>
-                <br/>
-                <button type="button" id="add-row">Add New +</button>
+                <button type="button" id="add-row" class="button"><span class="fa-solid fa-plus" aria-hidden="true"></span> <?php echo esc_html__( 'Add New', 'woo-coupon-usage' ); ?></button>
             </div>
-            <br /><br />
-            <input type="submit" value="Assign Coupons" id="wcusage-submit" class="button button-primary">
-            <br/><br/>
-            <p><a href="<?php echo esc_url(admin_url('admin.php?page=wcusage_tools')); ?>">Go back to tools ></a></p>
+            <input type="submit" value="<?php echo esc_attr__( 'Assign Coupons', 'woo-coupon-usage' ); ?>" id="wcusage-submit" class="button button-primary">
         </form>
         <div id="wcusage-messages"></div>
+    </div>
+
     </div>
 <?php
 }

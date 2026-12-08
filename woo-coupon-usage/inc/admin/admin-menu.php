@@ -264,6 +264,90 @@ function wcusage_admin_submenu_filter(  $submenu_file  ) {
 }
 
 add_filter( 'submenu_file', 'wcusage_admin_submenu_filter' );
+/**
+ * The visible menu item each hidden plugin screen belongs to.
+ *
+ * These screens are registered without a menu item of their own (under
+ * "wcusage_tools", "wcusage_hide" or no parent), so WordPress would otherwise
+ * collapse the Coupon Affiliates menu while one of them is open.
+ *
+ * @return array Hidden page slug => submenu slug to highlight.
+ */
+function wcusage_admin_hidden_page_parents() {
+    return array(
+        'wcusage_help'                        => 'wcusage_tools',
+        'wcusage_setup'                       => 'wcusage_tools',
+        'wcusage_activity'                    => 'wcusage_tools',
+        'wcusage-data-import-export'          => 'wcusage_tools',
+        'wcusage-bulk-coupon-creator'         => 'wcusage_tools',
+        'wcusage-bulk-assign-coupons'         => 'wcusage_tools',
+        'wcusage-bulk-product-rates'          => 'wcusage_tools',
+        'wcusage-bulk-edit-product'           => 'wcusage_tools',
+        'wcusage-bulk-edit-coupon'            => 'wcusage_tools',
+        'wcusage-restore-registration-fields' => 'wcusage_tools',
+        'wcusage-refund-corrections'          => 'wcusage_tools',
+        'wcusage-terms-generator'             => 'wcusage_tools',
+        'signup-page-generator'               => 'wcusage_tools',
+        'wcusage_view_affiliate'              => 'wcusage_affiliates',
+        'wcusage_groups_add_new'              => 'wcusage_groups',
+        'wcusage_groups_edit'                 => 'wcusage_groups',
+        'wcusage_payouts_bulk_pay'            => 'wcusage_payouts',
+        'wcusage_rewards_log'                 => 'edit.php?post_type=wcu-bonuses',
+    );
+}
+
+// Open the Coupon Affiliates menu on hidden plugin screens...
+function wcusage_admin_hidden_page_parent_file(  $parent_file  ) {
+    global $plugin_page, $_parent_pages, $_wp_real_parent_file;
+    if ( $plugin_page && isset( wcusage_admin_hidden_page_parents()[$plugin_page] ) ) {
+        // get_admin_page_parent() runs after this filter and works the parent out
+        // again from the slug the page was registered under ("wcusage_tools",
+        // "wcusage_hide" or none), so map that slug to the plugin menu for this request.
+        $registered_parent = ( isset( $_parent_pages[$plugin_page] ) ? (string) $_parent_pages[$plugin_page] : '' );
+        if ( 'wcusage' !== $registered_parent ) {
+            $_wp_real_parent_file[$registered_parent] = 'wcusage';
+        }
+        return 'wcusage';
+    }
+    return $parent_file;
+}
+
+add_filter( 'parent_file', 'wcusage_admin_hidden_page_parent_file' );
+// ...and highlight the item the screen belongs to.
+function wcusage_admin_hidden_page_submenu_file(  $submenu_file  ) {
+    global $plugin_page;
+    $parents = wcusage_admin_hidden_page_parents();
+    if ( $plugin_page && isset( $parents[$plugin_page] ) ) {
+        return $parents[$plugin_page];
+    }
+    return $submenu_file;
+}
+
+add_filter( 'submenu_file', 'wcusage_admin_hidden_page_submenu_file', 20 );
+// Screens registered with no parent get no title from WordPress, which left the browser tab blank.
+function wcusage_admin_hidden_page_title(  $admin_title, $title  ) {
+    global $plugin_page;
+    if ( '' !== $title || !$plugin_page ) {
+        return $admin_title;
+    }
+    $affiliate = wcusage_get_affiliate_text( __( 'Affiliate', 'woo-coupon-usage' ) );
+    $titles = array(
+        'wcusage_groups_add_new'   => sprintf( __( 'Add New %s Group', 'woo-coupon-usage' ), $affiliate ),
+        'wcusage_groups_edit'      => sprintf( __( 'Edit %s Group', 'woo-coupon-usage' ), $affiliate ),
+        'wcusage_payouts_bulk_pay' => __( 'Bulk Payouts', 'woo-coupon-usage' ),
+    );
+    if ( isset( $titles[$plugin_page] ) ) {
+        return esc_html( $titles[$plugin_page] ) . $admin_title;
+    }
+    return $admin_title;
+}
+
+add_filter(
+    'admin_title',
+    'wcusage_admin_hidden_page_title',
+    10,
+    2
+);
 // JavaScript solution to highlight parent menu on view affiliate page and MLA pages
 function wcusage_admin_menu_highlight_script() {
     if ( isset( $_GET['page'] ) && in_array( $_GET['page'], array('wcusage_view_affiliate'), true ) ) {

@@ -682,12 +682,7 @@ if ( !$current_user_id ) {
         }
         $wcusage_field_show_logout_link = wcusage_get_setting_value( 'wcusage_field_show_logout_link', '1' );
         if ( $wcusage_field_show_logout_link ) {
-            $logoutredirectpage = get_page_link( wcusage_get_coupon_shortcode_page_id() );
-            $wcusage_field_portal_enable = wcusage_get_setting_value( 'wcusage_field_portal_enable', '0' );
-            $portal_slug = wcusage_get_setting_value( 'wcusage_portal_slug', 'affiliate-portal' );
-            if ( $wcusage_field_portal_enable && $portal_slug ) {
-                $logoutredirectpage = home_url( $portal_slug );
-            }
+            $logoutredirectpage = wcusage_get_logout_redirect_url();
             echo '<a href="' . esc_url( wp_logout_url( $logoutredirectpage ) ) . '">' . esc_html__( 'Logout', 'woo-coupon-usage' ) . '</a>';
         }
         ?>
@@ -926,12 +921,7 @@ if ( !$current_user_id ) {
         if ( $currentuserid == $couponuser ) {
             echo '<a href="javascript:void(0);" onclick="wcusage_portal_open_tab(event, \'tab-page-settings\', \'wcu6\', \'' . esc_js( $postid ) . '\', ' . wcusage_js_string_attr( $coupon_code ) . ', \'' . esc_js( $force_refresh_stats ) . '\');">' . esc_html__( 'Settings', 'woo-coupon-usage' ) . '</a>';
         }
-        $logoutredirectpage = get_page_link( wcusage_get_coupon_shortcode_page_id() );
-        $wcusage_field_portal_enable = wcusage_get_setting_value( 'wcusage_field_portal_enable', '0' );
-        $portal_slug = wcusage_get_setting_value( 'wcusage_portal_slug', 'affiliate-portal' );
-        if ( $wcusage_field_portal_enable && $portal_slug ) {
-            $logoutredirectpage = home_url( $portal_slug );
-        }
+        $logoutredirectpage = wcusage_get_logout_redirect_url();
         echo '<a href="' . esc_url( wp_logout_url( $logoutredirectpage ) ) . '">' . esc_html__( 'Logout', 'woo-coupon-usage' ) . '</a>';
         ?>
                             </div>

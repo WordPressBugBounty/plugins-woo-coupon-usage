@@ -1644,6 +1644,8 @@ if ( !function_exists( 'wcusage_options_page_html' ) ) {
 
    <div style="clear: both;"></div>
 
+   </div> <!-- Close .wrap.plugin-settings -->
+
    <?php 
     }
 

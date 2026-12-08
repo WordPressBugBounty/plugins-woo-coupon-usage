@@ -47,18 +47,24 @@ function wcusage_bulk_product_page() {
     <?php wcusage_enqueue_font_awesome(); ?>
 
     <div class="wrap wcusage-admin-page">
+
         <?php do_action('wcusage_hook_dashboard_page_header', ''); ?>
-    </div>
 
-    <div class="wrap wcusage-bulk-edit-products wcusage-tools">
+        <?php
+        wcusage_admin_page_title(
+            __( 'Bulk Edit: Product Settings', 'woo-coupon-usage' ),
+            esc_html__( 'Use this tool to bulk edit your per-product commission settings. The username must exist or it will not be updated.', 'woo-coupon-usage' ),
+            array( wcusage_admin_back_to_tools_action() )
+        );
+        ?>
 
-        <h2><?php echo esc_html__('Bulk Edit: Product Settings', 'woo-coupon-usage'); ?></h2>
-        <p><?php echo esc_html__('Use this tool to bulk edit your per-product commission settings. The username must exist or it will not be updated.', 'woo-coupon-usage'); ?></p>
-        <p><?php echo esc_html__('Currently "Per-Affiliate Product Commission Rates" can only be edited by viewing/editing the individual product.', 'woo-coupon-usage'); ?></p>
-        <br/>
-        <button id="import-csv" class="button">Import CSV</button>
-        <button id="export-csv" class="button">Export CSV</button>
-        <br/><br/>
+    <div class="wcusage-bulk-edit-products wcusage-tools wcusage-page">
+
+        <p class="wcusage-tools-note"><span class="fa-solid fa-circle-info" aria-hidden="true"></span> <?php echo esc_html__('Currently "Per-Affiliate Product Commission Rates" can only be edited by viewing/editing the individual product.', 'woo-coupon-usage'); ?></p>
+        <div class="wcusage-tools-csv-buttons">
+            <button id="import-csv" class="button"><span class="fa-solid fa-file-import" aria-hidden="true"></span> <?php echo esc_html__( 'Import CSV', 'woo-coupon-usage' ); ?></button>
+            <button id="export-csv" class="button"><span class="fa-solid fa-file-export" aria-hidden="true"></span> <?php echo esc_html__( 'Export CSV', 'woo-coupon-usage' ); ?></button>
+        </div>
         <form id="bulk-product-form" method="POST">
             <input type="hidden" name="action" value="update_products">
             <input type="hidden" name="_wpnonce" value="<?php echo esc_html($nonce); ?>">
@@ -73,12 +79,11 @@ function wcusage_bulk_product_page() {
                     <?php wcusage_bulk_product_fields(); ?>
                 </table>
             </div>
-            <br/>
             <p><span id="spinner" style="display: none; font-size: 20px; color: green;"><i class="fas fa-spinner fa-spin"></i> Updating... <span id="progress">0/0</span></span></p>
-            <p><input type="button" value="Update Products" id="update-products-button" class="button button-primary" style="margin-bottom: 20px;"></p>
-            <br/><br/>
-            <p><a href="<?php echo esc_url(admin_url('admin.php?page=wcusage_tools')); ?>">Go back to tools ></a></p>
+            <p style="margin-bottom: 0;"><input type="button" value="<?php echo esc_attr__( 'Update Products', 'woo-coupon-usage' ); ?>" id="update-products-button" class="button button-primary"></p>
         </form>
+    </div>
+
     </div>
 
     <script type="text/javascript">

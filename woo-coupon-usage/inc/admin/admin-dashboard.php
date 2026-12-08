@@ -577,6 +577,61 @@ function wcusage_custom_page_header() {
 }
 add_action( 'all_admin_notices', 'wcusage_custom_page_header' );
 
+/**
+ * Prints the title block that sits under the header menu on plugin admin pages:
+ * the page title, an optional subtitle and optional buttons on the right.
+ *
+ * Ends with a .wp-header-end marker, so WordPress places admin notices below
+ * the whole block instead of between the title and its subtitle.
+ *
+ * @param string $title    Page title (plain text).
+ * @param string $subtitle Optional line under the title. Links and basic formatting are allowed.
+ * @param array  $actions  Optional buttons, each an array with 'label', 'url' and an optional
+ *                         Font Awesome 'icon' class (shown before the label) and 'target'
+ *                         (such as '_blank' for a link to another site).
+ * @param string $icon     Optional Font Awesome class for an icon before the title.
+ * @return void
+ */
+function wcusage_admin_page_title( $title, $subtitle = '', $actions = array(), $icon = '' ) {
+    ?>
+    <div class="wcu-page-header<?php echo $actions ? ' wcu-page-header-has-actions' : ''; ?>">
+        <div class="wcu-page-header-text">
+            <h1 class="wcusage-admin-title"><?php if ( $icon ) : ?><i class="<?php echo esc_attr( $icon ); ?>" aria-hidden="true"></i><?php endif; ?><?php echo esc_html( $title ); ?></h1>
+            <?php if ( $subtitle ) : ?>
+                <p class="wcu-page-subtitle"><?php echo wp_kses_post( $subtitle ); ?></p>
+            <?php endif; ?>
+        </div>
+        <?php if ( $actions ) : ?>
+            <div class="wcu-page-header-actions">
+                <?php foreach ( $actions as $action ) : ?>
+                    <a href="<?php echo esc_url( $action['url'] ); ?>" class="wcusage-settings-button"<?php if ( ! empty( $action['target'] ) ) : ?> target="<?php echo esc_attr( $action['target'] ); ?>" rel="noopener"<?php endif; ?>>
+                        <?php if ( ! empty( $action['icon'] ) ) : ?>
+                            <span class="<?php echo esc_attr( $action['icon'] ); ?>" aria-hidden="true"></span>
+                        <?php endif; ?>
+                        <?php echo esc_html( $action['label'] ); ?>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+    <hr class="wp-header-end">
+    <?php
+}
+
+/**
+ * The "Back to Tools" button for wcusage_admin_page_title(), used by the screens
+ * that are only reached from the Admin Tools page.
+ *
+ * @return array
+ */
+function wcusage_admin_back_to_tools_action() {
+    return array(
+        'label' => __( 'Back to Tools', 'woo-coupon-usage' ),
+        'url'   => admin_url( 'admin.php?page=wcusage_tools' ),
+        'icon'  => 'fa-solid fa-arrow-left',
+    );
+}
+
 function wcusage_changelog_fetch_rss_feed($feed_url) {
     $feed = fetch_feed($feed_url);
     if (is_wp_error($feed)) {

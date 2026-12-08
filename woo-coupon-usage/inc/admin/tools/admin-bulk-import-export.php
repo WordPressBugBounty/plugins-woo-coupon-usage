@@ -141,63 +141,42 @@ function wcusage_data_import_export_page() {
 
     <?php
 
-    echo '<div class="wrap admin-tools">';
+    echo '<div class="wrap wcusage-admin-page">';
     do_action( 'wcusage_hook_dashboard_page_header', '');
-    echo '<div class="wcusage-tools">';
-    echo '<h1>Import/Export Database Tables</h1>';
-    echo '<p>Use this tool to import or export the custom database tables for the plugin.</p>';
-    echo '<p>When importing the CSV file, this will overwrite the whole database table with the new data.</p>';
-    echo '<p>Please be cautious and <strong>make sure to take backups</strong> before importing.</p>';
+    wcusage_admin_page_title(
+        __( 'Import/Export Database Tables', 'woo-coupon-usage' ),
+        esc_html__( 'Use this tool to import or export the custom database tables for the plugin.', 'woo-coupon-usage' ),
+        array( wcusage_admin_back_to_tools_action() )
+    );
+    echo '<div class="wcusage-tools wcusage-page">';
+    echo '<p class="wcusage-tools-note wcusage-tools-note-warning"><span class="fa-solid fa-triangle-exclamation" aria-hidden="true"></span> <span>'
+        . esc_html__( 'When importing the CSV file, this will overwrite the whole database table with the new data.', 'woo-coupon-usage' ) . ' '
+        . wp_kses_post( __( 'Please be cautious and <strong>make sure to take backups</strong> before importing.', 'woo-coupon-usage' ) ) . '</span></p>';
 
     foreach ($tables as $key => $table) {
         echo '<div class="import-export-container">';
-        echo '<h2 style="margin: 0;">' . esc_html($key) . ' (' . esc_html($table) . ')';
-        echo ' <button class="button button-secondary toggle-content" style="margin-left: 10px; margin-top: -5px; float: right;">Show</button>';
+        echo '<h2>' . esc_html($key) . ' <code>' . esc_html($table) . '</code>';
+        echo ' <button class="button button-secondary toggle-content">Show</button>';
         echo '</h2>';
         echo '<div class="content" style="display: none;">'; // Initial display is set to none to hide the content
 
         // Export
         $nonce_export = wp_create_nonce('export-nonce-' . $table);
-        echo '<p style="font-weight: bold;">Export:</p><a href="' . esc_url(add_query_arg(['table' => $table, 'export' => '1', 'nonce' => $nonce_export], esc_url(admin_url()))) . '" class="button button-primary">Export CSV</a>';
+        echo '<div class="import-export-action"><p class="import-export-label">' . esc_html__( 'Export:', 'woo-coupon-usage' ) . '</p><a href="' . esc_url(add_query_arg(['table' => $table, 'export' => '1', 'nonce' => $nonce_export], esc_url(admin_url()))) . '" class="button button-primary">' . esc_html__( 'Export CSV', 'woo-coupon-usage' ) . '</a></div>';
 
         // Import
-        echo '<p style="font-weight: bold;">Import:</p><form method="post" enctype="multipart/form-data" class="import-form">';
+        echo '<div class="import-export-action"><p class="import-export-label">' . esc_html__( 'Import:', 'woo-coupon-usage' ) . '</p><form method="post" enctype="multipart/form-data" class="import-form">';
         echo '<input type="file" name="import_file" id="import_file" />';
         echo '<input type="hidden" name="table" value="' . esc_attr($table) . '">';
         wp_nonce_field('import-nonce-' . $table, 'import_nonce');
-        echo '<p style="margin-bottom: 0;"><input type="submit" name="submit" id="submit" class="button button-primary" value="Import CSV"></p>';
-        echo '</form>';
+        echo '<input type="submit" name="submit" id="submit" class="button button-primary" value="' . esc_attr__( 'Import CSV', 'woo-coupon-usage' ) . '">';
+        echo '</form></div>';
         echo '</div>'; // .content
         echo '</div>'; // .import-export-container
     }
-    
+
     echo '</div>';
     echo '</div>';
-    ?>
-
-    <br/><br/>
-    
-    <p><a href="<?php echo esc_url(admin_url('admin.php?page=wcusage_tools')); ?>">Go back to tools ></a></p>
-
-    <?php
-    // Add some basic inline CSS for the admin page
-    echo "
-    <style>
-        .import-export-container {
-            max-width: 400px;
-            background: #fff;
-            padding: 20px 0;
-            margin-top: 20px;
-            border-radius: 5px;
-        }
-        .import-form {
-            margin-top: 10px;
-        }
-        .import-form input[type='file'] {
-            margin-right: 20px;
-        }
-    </style>
-    ";
 
     // Add jQuery code to handle show/hide of content, and confirm before importing
     $wcusage_import_nofile_msg  = esc_js(__('Please choose a CSV file to import.', 'woo-coupon-usage'));

@@ -49,38 +49,37 @@ function wcusage_bulk_coupon_creator_page() {
     $wcusage_coupon_multiple = wcusage_get_setting_value( 'wcusage_field_registration_multiple_template', '0' );
     ?>
 
-    <div class="wrap wcusage-admin-page">
-        <?php 
-    do_action( 'wcusage_hook_dashboard_page_header', '' );
-    ?>
-    </div>
-
     <?php 
     wcusage_enqueue_font_awesome();
     ?>
 
-    <div class="wrap wcusage-tools wcusage-page">
+    <div class="wrap wcusage-admin-page">
 
-        <h2><?php 
-    echo esc_html__( 'Bulk Create: Affiliate Coupons', 'woo-coupon-usage' );
-    ?></h2>
-        <p></p>
-        <p><?php 
-    echo esc_html__( 'Bulk create or import a list of affiliate coupons (and users) to be automatically created. This will automatically create the coupon, and assign the user to it. If the user does not exist, that will also be created.', 'woo-coupon-usage' );
-    ?> <a href="https://couponaffiliates.com/docs/bulk-coupon-importer"><?php 
-    echo esc_html__( 'Learn More', 'woo-coupon-usage' );
-    ?> </a></p>
+        <?php 
+    do_action( 'wcusage_hook_dashboard_page_header', '' );
+    ?>
+
+        <?php 
+    wcusage_admin_page_title( __( 'Bulk Create: Affiliate Coupons', 'woo-coupon-usage' ), esc_html__( 'Bulk create or import a list of affiliate coupons (and users) to be automatically created. This will automatically create the coupon, and assign the user to it. If the user does not exist, that will also be created.', 'woo-coupon-usage' ) . ' <a href="https://couponaffiliates.com/docs/bulk-coupon-importer" target="_blank">' . esc_html__( 'Learn More', 'woo-coupon-usage' ) . '</a>', array(wcusage_admin_back_to_tools_action()) );
+    ?>
+
+    <div class="wcusage-tools wcusage-page">
+
         <form id="bulk-coupon-creator-form" method="POST" enctype="multipart/form-data">
             <input type="hidden" name="action" value="create_coupons">
             <input type="hidden" name="_wpnonce" value="<?php 
     echo esc_html( $nonce );
     ?>">
-            <br />
-            <strong>Import (CSV):</strong> <input type="file" id="csv-upload" accept=".csv">
-            <a href="<?php 
+            <div class="wcusage-tools-import-row">
+                <strong><?php 
+    echo esc_html__( 'Import (CSV):', 'woo-coupon-usage' );
+    ?></strong> <input type="file" id="csv-upload" accept=".csv">
+                <a href="<?php 
     echo esc_url( admin_url( 'admin.php?page=wcusage-bulk-coupon-creator&download=1' ) );
-    ?>">Download CSV Template</a>
-            <br /><br/>
+    ?>"><span class="fa-solid fa-download" aria-hidden="true"></span> <?php 
+    echo esc_html__( 'Download CSV Template', 'woo-coupon-usage' );
+    ?></a>
+            </div>
             <div class="wcu-scrollable-table">
                 <table id="wcusage-tools-rows" style="margin: 0;">
                     <tr style="text-align: left;">
@@ -102,11 +101,11 @@ function wcusage_bulk_coupon_creator_page() {
     wcusage_bulk_coupon_creator_fields();
     ?>
                 </table>
-                <br/>
-                <button type="button" id="add-row">Add New +</button>
+                <button type="button" id="add-row" class="button"><span class="fa-solid fa-plus" aria-hidden="true"></span> <?php 
+    echo esc_html__( 'Add New', 'woo-coupon-usage' );
+    ?></button>
             </div>
-            <br /><br />
-            <div style="margin-bottom: 10px;">
+            <div style="margin-bottom: 20px;">
                 <label style="cursor: pointer;">
                     <input type="checkbox" name="assign_existing" id="wcu-assign-existing" value="1" style="margin-right: 4px;">
                     <?php 
@@ -114,14 +113,13 @@ function wcusage_bulk_coupon_creator_page() {
     ?>
                 </label>
             </div>
-            <br/>
-            <input type="submit" value="Create Coupons" id="wcusage-submit" class="button button-primary">
-            <br/><br/>
-            <p><a href="<?php 
-    echo esc_url( admin_url( 'admin.php?page=wcusage_tools' ) );
-    ?>">Go back to tools ></a></p>
+            <input type="submit" value="<?php 
+    echo esc_attr__( 'Create Coupons', 'woo-coupon-usage' );
+    ?>" id="wcusage-submit" class="button button-primary">
         </form>
         <div id="wcusage-messages"></div>
+    </div>
+
     </div>
 <?php 
 }

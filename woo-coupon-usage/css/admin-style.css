@@ -826,6 +826,61 @@ body.wcusage-admin-page {
     margin: 0;
 }
 
+/* Title block with buttons on the right (wcusage_admin_page_title()). */
+.wcu-page-header-has-actions {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+
+.wcu-page-header-text {
+    flex: 1 1 420px;
+    min-width: 0;
+}
+
+.wcu-page-header-text .wcu-page-subtitle {
+    max-width: 900px;
+    line-height: 1.6;
+}
+
+.wcu-page-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 9px;
+}
+
+.wcu-page-header-actions .wcusage-settings-button {
+    margin: 0;
+}
+
+@media only screen and (max-width: 720px) {
+    .wcu-page-header-actions .wcusage-settings-button {
+        width: auto;
+        max-width: none;
+    }
+}
+
+/* Plugin post type screens (Statements, Bonuses, Creatives, Short URLs): line the list up with the header menu. */
+body.wcusage-admin-page #wpbody-content > .wrap:not(.wcusage-admin-page) {
+    margin-left: 12px;
+}
+
+/* Shortcut buttons above the Creatives add/category screens. */
+.wcusage-cpt-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 4px 20px 0 12px;
+}
+
+.wcusage-cpt-links .wcusage-settings-button {
+    margin: 0;
+    padding: 6px 14px;
+}
+
 /* ===== SHARED SECTION TITLE ===== */
 .wcu-section-title {
     font-size: 16px;
@@ -4083,6 +4138,215 @@ p label {
     color: red;
 }
 
+/* Referral URL Visits page: filter bar */
+.wcu-clicks-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px 0;
+    padding: 14px 20px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.wcu-clicks-filters-label {
+    margin-right: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #50575e;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.wcu-clicks-filters-label i {
+    margin-right: 4px;
+    color: #2271b1;
+}
+
+.wcu-clicks-filters input[type="search"],
+.wcu-clicks-filters select {
+    flex: 0 1 190px;
+    min-width: 140px;
+    min-height: 36px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid #d0d5dd;
+    border-radius: 5px;
+    font-size: 13px;
+    color: #1d2327;
+    box-shadow: none;
+}
+
+.wcu-clicks-filters select {
+    flex-basis: 150px;
+    padding-right: 28px;
+}
+
+.wcu-clicks-filters input[type="search"]:focus,
+.wcu-clicks-filters select:focus {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 1px #2271b1;
+    outline: none;
+}
+
+.wcusage-admin-page .wcu-clicks-filters .button {
+    min-height: 36px;
+    padding: 0 18px;
+}
+
+.wcu-clicks-filters-reset {
+    font-size: 13px;
+}
+
+.wcu-clicks-page .tablenav.top {
+    margin: 0 0 10px 0;
+    padding-top: 0;
+}
+
+/* Referral URL Visits page: table */
+.wp-list-table.click .column-id {
+    width: 60px;
+}
+
+/* Denser than the other plugin tables (which use 22px), as this is a long log. */
+.wcusage-admin-page .wp-list-table.click tr td,
+.wcusage-admin-page .wp-list-table.click tbody th {
+    padding: 12px 10px !important;
+    vertical-align: middle;
+    line-height: 1.5;
+    border-bottom: 1px solid #f0f0f1;
+}
+
+/* The ID is the row's primary column, so WordPress prints it as a <th> that
+   would otherwise pick up the grey header background and sit at the top. */
+.wcusage-admin-page .wp-list-table.click tbody th {
+    background: transparent;
+    border-right: 1px solid #f0f0f1;
+    color: #646970;
+    font-size: 13px;
+    font-weight: 400;
+    text-align: center;
+}
+
+.wcu-clicks-coupon,
+.wcu-clicks-ip {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 2px;
+}
+
+.wcu-clicks-referrer {
+    word-break: break-all;
+}
+
+.wcu-clicks-empty {
+    color: #a7aaad;
+}
+
+.wcu-clicks-blacklisted {
+    color: #d63638;
+}
+
+.wcu-clicks-inline-form {
+    display: inline;
+    margin: 0;
+}
+
+.wcu-clicks-icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-left: 2px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #8c8f94;
+    font-size: 11px;
+    line-height: 1;
+    text-decoration: none;
+    vertical-align: middle;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.wcu-clicks-icon-link:hover,
+.wcu-clicks-icon-link:focus {
+    background: #f0f6fc;
+    color: #2271b1;
+}
+
+.wcu-clicks-date,
+.wcu-clicks-time {
+    display: block;
+    white-space: nowrap;
+}
+
+.wcu-clicks-time,
+.wcu-clicks-order {
+    font-size: 12px;
+    color: #646970;
+}
+
+.wcu-clicks-order {
+    display: block;
+    margin-top: 4px;
+}
+
+.wcu-clicks-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.wcu-clicks-badge i {
+    font-size: 10px;
+}
+
+.wcu-clicks-badge.is-yes {
+    background: #edfaef;
+    color: #007017;
+}
+
+.wcu-clicks-badge.is-no {
+    background: #f6f7f7;
+    color: #646970;
+}
+
+.wcu-clicks-delete {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid #f1c3c3;
+    border-radius: 5px;
+    background: #fff;
+    color: #b32d2e;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.wcu-clicks-delete:hover,
+.wcu-clicks-delete:focus {
+    background: #fcf0f1;
+    border-color: #d63638;
+    color: #b32d2e;
+}
+
 /* Admin Reports */
 
 .report-complete-box {
@@ -4818,10 +5082,17 @@ div[style*="line-height: 1.4"] div:hover .custom-tooltip,
 
 /* Admin Pages Boxed Area */
 
+/*
+ * The white card that holds a form or tool on the simpler admin screens (bulk
+ * tools, Add New Affiliate, groups, leaderboard...). It sits inside the page's
+ * .wrap.wcusage-admin-page, under the header menu and the .wcu-page-header
+ * title block, and spans the same width as the header menu card above it.
+ */
 .wcusage-page, .wcusage-tools, .affiliate-page-generator-wrap {
-    max-width: 1200px;
-    margin: 20px auto;
-    padding: 24px;
+    max-width: none;
+    margin: 0 0 20px 0;
+    padding: 24px 28px;
+    box-sizing: border-box;
     background: #fff;
     border-radius: 5px;
     border: 1px solid #e5e7eb;
@@ -4829,29 +5100,377 @@ div[style*="line-height: 1.4"] div:hover .custom-tooltip,
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
+/* A card left at the top level of the page (outside .wcusage-admin-page) still lines up with the header menu. */
+#wpbody-content > .wcusage-page,
+#wpbody-content > .wcusage-tools,
+#wpbody-content > .affiliate-page-generator-wrap {
+    margin: 0 20px 20px 12px;
+}
+
 .wcusage-page .bulkactions {
     width: 100%;
 }
 
-/* Signup Page */
-
-.affiliate-page-generator-wrap h1 {
+.wcusage-page > h2,
+.wcusage-page > form > h2 {
+    font-size: 16px;
+    font-weight: 600;
     color: #1d2327;
-    font-size: 24px;
-    margin-bottom: 20px;
-    border-bottom: 1px solid #e0e0e0;
-    padding-bottom: 10px;
 }
 
-.affiliate-page-generator-wrap h2 {
+.wcusage-page > p:first-child,
+.wcusage-page > form:first-child > p:first-child {
+    margin-top: 0;
+}
+
+.wcusage-page > p,
+.wcusage-tools > p {
+    color: #3c434a;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Fields: the same size as the settings page, rather than the tall 50px setup-wizard inputs. */
+.wcusage-page input[type="text"],
+.wcusage-page input[type="number"],
+.wcusage-page input[type="email"],
+.wcusage-page input[type="url"],
+.wcusage-page input[type="password"],
+.wcusage-page input[type="date"],
+.wcusage-page input[type="month"],
+.wcusage-page select,
+.wcusage-page textarea {
+    min-height: 40px;
+    padding: 6px 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 5px;
+    font-size: 14px;
+    color: #1d2327;
+    box-shadow: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wcusage-page input[type="text"]:focus,
+.wcusage-page input[type="number"]:focus,
+.wcusage-page input[type="email"]:focus,
+.wcusage-page input[type="url"]:focus,
+.wcusage-page input[type="password"]:focus,
+.wcusage-page input[type="date"]:focus,
+.wcusage-page input[type="month"]:focus,
+.wcusage-page select:focus,
+.wcusage-page textarea:focus {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 1px #2271b1;
+    outline: none;
+}
+
+/* Core gives selects a 38px line-height, so vertical padding would make them taller than the inputs. */
+.wcusage-page select {
+    padding: 0 28px 0 12px;
+}
+
+.wcusage-page input[type="file"] {
+    font-size: 13px;
+    color: #50575e;
+}
+
+.wcusage-page input[type="file"]::file-selector-button {
+    margin-right: 10px;
+    padding: 6px 14px;
+    border: 1px solid #d0d5dd;
+    border-radius: 5px;
+    background: #fff;
+    color: #374151;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    transition: all 0.15s ease;
+}
+
+.wcusage-page input[type="file"]::file-selector-button:hover {
+    border-color: #2271b1;
     color: #2271b1;
-    font-size: 20px;
-    margin-top: 30px;
-    margin-bottom: 15px;
+    background: #f9fafb;
+}
+
+/* Form tables (Add New Affiliate, groups): labels on the left, help text muted rather than tiny italics. */
+.wcusage-page .form-table th {
+    padding: 18px 20px 18px 0;
+    color: #1d2327;
+    font-weight: 600;
+}
+
+.wcusage-page .form-table td {
+    padding: 12px 10px;
+}
+
+.wcusage-page .form-table .description {
+    display: block;
+}
+
+.wcusage-page .form-table td > i {
+    display: inline-block;
+}
+
+.wcusage-page .form-table td > i,
+.wcusage-page .form-table .description {
+    margin-top: 6px;
+    font-style: normal;
+    font-size: 12px !important;
+    line-height: 1.5;
+    color: #646970;
+}
+
+.wcusage-page .form-table td > input[type="text"],
+.wcusage-page .form-table td > input[type="email"],
+.wcusage-page .form-table td > input[type="number"],
+.wcusage-page .form-table td > select {
+    margin: 0;
+}
+
+.wcusage-page p.submit {
+    margin-top: 10px;
+    padding-bottom: 0;
+}
+
+/* Small info / warning line inside a card. */
+.wcusage-tools-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0 0 20px 0 !important;
+    padding: 12px 16px;
+    background: #f0f6fc;
+    border: 1px solid #c5d9ed;
+    border-radius: 5px;
+    color: #1d2327 !important;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.wcusage-tools-note .fa-solid {
+    margin-top: 3px;
+    color: #2271b1;
+}
+
+.wcusage-tools-note-warning {
+    background: #fcf9e8;
+    border-color: #f0e2a8;
+}
+
+.wcusage-tools-note-warning .fa-solid {
+    color: #996800;
+}
+
+/* Bulk tools: CSV import line, CSV buttons and the editable rows table. */
+.wcusage-tools-import-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-bottom: 20px;
+}
+
+.wcusage-tools-import-row a {
+    text-decoration: none;
+}
+
+.wcusage-tools-csv-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.wcusage-page .button .fa-solid {
+    margin-right: 4px;
+}
+
+.wcusage-page .wcu-scrollable-table {
+    display: block;
+    box-sizing: border-box;
+    padding: 12px 16px 16px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    background: #f9fafb;
+}
+
+.wcusage-page #wcusage-tools-rows th {
+    font-size: 12px;
+    font-weight: 600;
+    color: #50575e;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.wcusage-page #wcusage-tools-rows input[type="text"],
+.wcusage-page #wcusage-tools-rows input[type="email"],
+.wcusage-page #wcusage-tools-rows input[type="number"],
+.wcusage-page #wcusage-tools-rows select {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    background-color: #fff;
+}
+
+.wcusage-page #add-row {
+    margin-top: 6px;
+}
+
+.wcusage-page .delete-row {
+    padding: 6px 12px;
+    border: 1px solid #f1c3c3;
+    border-radius: 5px;
+    background: #fff;
+    color: #b32d2e;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.wcusage-page .delete-row:hover {
+    background: #fcf0f1;
+    border-color: #d63638;
+}
+
+.wcusage-page #wcusage-messages:not(:empty) {
+    margin-top: 16px;
+}
+
+/* Import/Export Database Tables */
+.wcusage-page .import-export-container {
+    border-bottom: 1px solid #f0f0f1;
+}
+
+.wcusage-page .import-export-container:last-child {
+    border-bottom: none;
+}
+
+.wcusage-page .import-export-container h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 14px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+.wcusage-page .import-export-container h2 code {
+    padding: 2px 6px;
+    background: #f6f7f7;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    color: #50575e;
+}
+
+.wcusage-page .import-export-container .toggle-content {
+    margin-left: auto;
+}
+
+.wcusage-page .import-export-container .content {
+    margin-bottom: 16px;
+    padding: 16px 20px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+}
+
+.wcusage-page .import-export-action + .import-export-action {
+    margin-top: 14px;
+}
+
+.wcusage-page .import-export-label {
+    margin: 0 0 6px 0;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+.wcusage-page .import-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Leaderboard: generator and preview side by side. */
+.wcusage-leaderboard-admin {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 20px;
+    align-items: start;
+}
+
+@media screen and (max-width: 1240px) {
+    .wcusage-leaderboard-admin {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.wcusage-leaderboard-admin .wcusage-page input[type="number"],
+.wcusage-leaderboard-admin .wcusage-page input[type="date"],
+.wcusage-leaderboard-admin .wcusage-page input[type="month"],
+.wcusage-leaderboard-admin .wcusage-page select {
+    width: 100%;
+    max-width: none;
+    margin: 0 0 14px 0;
+}
+
+.wcusage-leaderboard-admin .leaderboard-shortcode-form label {
+    font-weight: 500;
+    color: #1d2327;
+}
+
+.wcusage-leaderboard-admin .leaderboard-shortcode-form br {
+    display: none;
+}
+
+.wcusage-leaderboard-admin hr {
+    border: 0;
+    border-top: 1px solid #e5e7eb;
+    margin: 20px 0;
+}
+
+.wcusage-leaderboard-admin-preview #wcusage-leaderboard-display h2 {
+    margin-top: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.wcusage-leaderboard-admin-preview .wcusage-leaderboard {
+    box-shadow: none;
+}
+
+.wcusage-leaderboard-admin-preview .wcusage-leaderboard th,
+.wcusage-leaderboard-admin-preview .wcusage-leaderboard td {
+    border-color: #e5e7eb !important;
+    padding: 10px 12px !important;
+}
+
+.wcusage-leaderboard-admin-preview .wcusage-leaderboard th {
+    background: #f9fafb !important;
+    color: #50575e;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+/* Signup Promo Page Generator */
+
+.affiliate-page-generator-wrap h2 {
+    margin: 28px 0 12px 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1d2327;
+    font-size: 16px;
+    font-weight: 600;
 }
 
 .affiliate-page-generator-wrap p {
-    color: #444;
+    color: #3c434a;
     line-height: 1.6;
     margin-bottom: 15px;
 }
@@ -4867,49 +5486,52 @@ div[style*="line-height: 1.4"] div:hover .custom-tooltip,
 
 .affiliate-page-generator-wrap .updated,
 .affiliate-page-generator-wrap .error {
-    padding: 15px;
+    padding: 12px 16px;
     margin: 20px 0;
-    border-radius: 4px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    box-shadow: none;
 }
 
 .affiliate-page-generator-wrap .updated {
-    background: #d4f7d4;
-    border-left: 4px solid #46b450;
+    background: #edfaef;
+    border: 1px solid #b8e6bf;
+    border-left: 4px solid #00a32a;
 }
 
 .affiliate-page-generator-wrap .error {
-    background: #ffe6e6;
-    border-left: 4px solid #dc3232;
+    background: #fcf0f1;
+    border: 1px solid #f1c3c3;
+    border-left: 4px solid #d63638;
 }
 
 .affiliate-page-generator-wrap .form-table {
-    margin-top: 20px;
+    margin-top: 10px;
     border-collapse: collapse;
 }
 
 .affiliate-page-generator-wrap .form-table th {
     width: 200px;
-    padding: 15px 10px;
+    padding: 15px 20px 15px 0;
     color: #1d2327;
     font-weight: 600;
     vertical-align: top;
 }
 
 .affiliate-page-generator-wrap .form-table td {
-    padding: 15px 10px;
+    padding: 12px 10px;
 }
 
 .affiliate-page-generator-wrap .form-table input[type="text"],
 .affiliate-page-generator-wrap .form-table input[type="number"],
 .affiliate-page-generator-wrap .form-table textarea {
     width: 100%;
-    max-width: 400px;
-    padding: 8px;
-    border: 1px solid #8c8f94;
-    border-radius: 4px;
+    max-width: 480px;
+    min-height: 40px;
+    padding: 6px 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 5px;
     box-sizing: border-box;
-    transition: border-color 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .affiliate-page-generator-wrap .form-table input[type="text"]:focus,
@@ -4917,42 +5539,27 @@ div[style*="line-height: 1.4"] div:hover .custom-tooltip,
 .affiliate-page-generator-wrap .form-table textarea:focus {
     border-color: #2271b1;
     outline: none;
-    box-shadow: 0 0 5px rgba(34, 113, 177, 0.3);
+    box-shadow: 0 0 0 1px #2271b1;
 }
 
 .affiliate-page-generator-wrap .form-table .description {
-    color: #666;
+    color: #646970;
     font-size: 12px;
+    font-style: normal;
     margin-top: 5px;
 }
 
 .affiliate-page-generator-wrap .button {
-    padding: 8px 16px;
-    font-size: 14px;
-    border-radius: 4px;
-    transition: background-color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 16px;
+    font-size: 13px;
 }
 
-.affiliate-page-generator-wrap .button-primary {
-    background: #2271b1;
-    border-color: #2271b1;
-    color: #fff;
-}
-
-.affiliate-page-generator-wrap .button-primary:hover {
-    background: #135e96;
-    border-color: #135e96;
-}
-
-.affiliate-page-generator-wrap .button:not(.button-primary) {
-    background: #f0f0f1;
-    border-color: #8c8f94;
-    color: #1d2327;
-}
-
-.affiliate-page-generator-wrap .button:not(.button-primary):hover {
-    background: #e0e0e0;
-    border-color: #6b6e73;
+.affiliate-page-generator-wrap p.submit {
+    margin-bottom: 0;
+    padding-bottom: 0;
 }
 
 .wcusage-leaderboard {
@@ -4964,63 +5571,6 @@ div[style*="line-height: 1.4"] div:hover .custom-tooltip,
 .wcu-username-autocomplete { font-size:13px; }
 .wcu-username-autocomplete li:hover { background:#f0f6fc; }
 .wcu-username-autocomplete li[aria-disabled='true'] { cursor:default; }
-.affiliate-page-generator-wrap .form-table textarea {
-    width: 100%;
-    max-width: 400px;
-    padding: 8px;
-    border: 1px solid #8c8f94;
-    border-radius: 4px;
-    box-sizing: border-box;
-    transition: border-color 0.2s ease;
-}
-
-.affiliate-page-generator-wrap .form-table input[type="text"]:focus,
-.affiliate-page-generator-wrap .form-table input[type="number"]:focus,
-.affiliate-page-generator-wrap .form-table textarea:focus {
-    border-color: #2271b1;
-    outline: none;
-    box-shadow: 0 0 5px rgba(34, 113, 177, 0.3);
-}
-
-.affiliate-page-generator-wrap .form-table .description {
-    color: #666;
-    font-size: 12px;
-    margin-top: 5px;
-}
-
-.affiliate-page-generator-wrap .button {
-    padding: 8px 16px;
-    font-size: 14px;
-    border-radius: 4px;    
-    transition: background-color 0.2s ease;
-}
-
-.affiliate-page-generator-wrap .button-primary {
-    background: #2271b1;
-    border-color: #2271b1;
-    color: #fff;
-}
-
-.affiliate-page-generator-wrap .button-primary:hover {
-    background: #135e96;
-    border-color: #135e96;
-}
-
-.affiliate-page-generator-wrap .button:not(.button-primary) {
-    background: #f0f0f1;
-    border-color: #8c8f94;
-    color: #1d2327;
-}
-
-.affiliate-page-generator-wrap .button:not(.button-primary):hover {
-    background: #e0e0e0;
-    border-color: #6b6e73;
-}
-
-.wcusage-leaderboard {
-    background: #fff;
-    box-shadow: 0px 0px 4px #dbdada;
-}
 
 /* Commission Payouts mirror borders/spacing */
 .coupon-affiliates_page_wcusage_payouts .wcusage-admin-title-filters {

@@ -224,6 +224,44 @@ if( !function_exists( 'wcusage_get_coupon_shortcode_page_id' ) ) {
 }
 
 /**
+ * Get the URL an affiliate is sent to after using a dashboard "Logout" link.
+ *
+ * The affiliate portal when it is on, otherwise the affiliate dashboard page.
+ *
+ * With the portal on there is often no dashboard page at all, so the page ID is
+ * empty. get_page_link( '' ) then falls back to the global $post, which the portal
+ * templates do not have, and logs "Attempt to read property "ID" on null" four
+ * times from wp-includes/link-template.php. So the page link is only asked for
+ * when there is a page.
+ *
+ * @return string
+ */
+if( !function_exists( 'wcusage_get_logout_redirect_url' ) ) {
+	function wcusage_get_logout_redirect_url() {
+
+		$wcusage_field_portal_enable = wcusage_get_setting_value('wcusage_field_portal_enable', '0');
+		$portal_slug = wcusage_get_setting_value('wcusage_portal_slug', 'affiliate-portal');
+		if ( $wcusage_field_portal_enable && $portal_slug ) {
+			return home_url( '/' . $portal_slug . '/' );
+		}
+
+		$dashboard_page_id = wcusage_get_coupon_shortcode_page_id();
+		if ( $dashboard_page_id ) {
+			return get_page_link( $dashboard_page_id );
+		}
+
+		// No dashboard page: back to the page the link is on, as before, or the
+		// home page when there is none.
+		if ( get_post() ) {
+			return get_permalink();
+		}
+
+		return home_url( '/' );
+
+	}
+}
+
+/**
  * Get Registration Shortcode Page
  *
  * @param bool $seperate

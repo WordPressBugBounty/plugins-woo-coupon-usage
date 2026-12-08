@@ -595,16 +595,11 @@ function wcusage_get_basic_list_order_products(  $orderinfo, $order_refunds, $co
     echo esc_html__( "Products", "woo-coupon-usage" );
     ?>:</strong><br/>
   <?php 
+    // Refunds by the line they were made against: matching them on the product ID
+    // took one size's refund off every size of the same product on the order.
+    $refunded_lines = wcusage_get_order_refunded_lines( $orderinfo );
     foreach ( $orderinfo->get_items() as $key => $lineItem ) {
-        $refunded_quantity = 0;
-        foreach ( $order_refunds as $refund ) {
-            foreach ( $refund->get_items() as $item_id => $item ) {
-                if ( $item->get_product_id() == $lineItem['product_id'] ) {
-                    $refunded_quantity += abs( $item->get_quantity() );
-                    // Get Refund Qty
-                }
-            }
-        }
+        $refunded_quantity = ( isset( $refunded_lines[$key] ) ? $refunded_lines[$key]['qty'] : 0 );
         $itemtotal = $lineItem['qty'] - $refunded_quantity;
         echo "&#8226; " . esc_html( $itemtotal ) . " x " . esc_html( $lineItem['name'] ) . "<br/>";
     }

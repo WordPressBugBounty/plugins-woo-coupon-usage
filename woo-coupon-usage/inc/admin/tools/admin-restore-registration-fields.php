@@ -240,13 +240,21 @@ function wcusage_restore_registration_fields_page() {
 
     ?>
 
+    <?php wcusage_enqueue_font_awesome(); ?>
+
     <div class="wrap wcusage-admin-page">
+
         <?php do_action( 'wcusage_hook_dashboard_page_header', '' ); ?>
-    </div>
 
-    <div class="wrap wcusage-tools">
+        <?php
+        wcusage_admin_page_title(
+            __( 'Restore Registration Field Answers', 'woo-coupon-usage' ),
+            '',
+            array( wcusage_admin_back_to_tools_action() )
+        );
+        ?>
 
-        <h2><?php echo esc_html__( 'Restore Registration Field Answers', 'woo-coupon-usage' ); ?></h2>
+    <div class="wcusage-tools wcusage-page">
 
         <?php if ( $result !== null ) : ?>
             <div class="notice notice-success">
@@ -318,6 +326,8 @@ function wcusage_restore_registration_fields_page() {
             </form>
 
         <?php endif; ?>
+
+    </div>
 
     </div>
 

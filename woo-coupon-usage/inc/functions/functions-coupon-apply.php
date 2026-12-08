@@ -300,6 +300,12 @@ add_action( 'woocommerce_update_cart_action_cart_updated', 'wcusage_applied_coup
 /**
  * Function that checks if user is a new customer
  *
+ * A customer counts as existing once they have a paid order: Processing or
+ * Completed by default (WooCommerce's paid statuses). Unpaid orders - pending
+ * payment, failed, cancelled - do not count, so a checkout whose payment did not
+ * go through does not stop the customer getting a "new customers only" discount
+ * when they come back.
+ *
  */
 if( !function_exists( 'wcusage_is_existing_customer' ) ) {
   function wcusage_is_existing_customer( $email = "" ) {
@@ -307,10 +313,36 @@ if( !function_exists( 'wcusage_is_existing_customer' ) ) {
       // Get current user id
       $user_id = get_current_user_id();
 
+      // "Pending payment" used to count too. Payment gateways leave an unpaid order
+      // as pending (it is only cancelled once the "Hold stock" time runs out), so
+      // a customer whose first payment failed was refused the discount on retrying.
+      $statuses = array();
+      foreach ( wc_get_is_paid_statuses() as $status ) {
+        $statuses[] = 'wc-' . $status;
+      }
+
+      /**
+       * Filters the order statuses that make a customer an existing customer.
+       *
+       * Used by the "New Customers Only" checks on affiliate coupons. A customer
+       * with an order in any of these statuses can not use those coupons.
+       *
+       * @param string[] $statuses Order statuses, with the "wc-" prefix. Default
+       *                           WooCommerce's paid statuses (Processing, Completed).
+       * @param int      $user_id  Logged-in customer's user ID, or 0 for a guest.
+       * @param string   $email    Billing email checked for a guest.
+       */
+      // Empty values dropped: wc_get_orders() would drop them itself and, left with
+      // no status at all, match every order - making everyone an existing customer.
+      $statuses = array_values( array_filter( array_map( 'strval', array_filter( (array) apply_filters( 'wcusage_existing_customer_order_statuses', $statuses, $user_id, $email ), 'is_scalar' ) ), 'strlen' ) );
+      if ( empty( $statuses ) ) {
+        return false;
+      }
+
       if( $user_id ) {
         // Args for wc_get_orders()
         $args = array(
-            'status' => array('wc-completed', 'wc-processing', 'wc-pending'), // Only orders with "completed" status
+            'status' => $statuses,
             'customer_id' => $user_id, // Set current user id
             'limit' => 1, // Only need to check if at least one order exists
             'return' => 'ids', // Return Ids
@@ -320,8 +352,8 @@ if( !function_exists( 'wcusage_is_existing_customer' ) ) {
       } else {
         if($email) {
           $customer_orders = wc_get_orders( array(
-            'status' => array('wc-completed', 'wc-processing', 'wc-pending'), // Only orders with "completed" status
-            'email' => $email, // Set current user id
+            'status' => $statuses,
+            'email' => $email,
             'limit' => 1, // Only need to check if at least one order exists
             'return' => 'ids', // Return Ids
           ) );

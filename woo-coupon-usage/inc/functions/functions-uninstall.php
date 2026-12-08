@@ -8,6 +8,29 @@ if ( function_exists( 'wcu_fs' ) ) {
 }
 
 /**
+ * Whether the free or the PRO version is still active while the other one is being
+ * deleted. Both share the same settings and database tables, so the data must stay.
+ *
+ * The PRO plugin's main file is "woo-coupon-usage.php" too, in the
+ * "woo-coupon-usage-pro" folder. This used to look for
+ * "woo-coupon-usage-pro/woo-coupon-usage-pro.php", which does not exist, so an
+ * active PRO version was never found.
+ *
+ * @return bool
+ */
+if( !function_exists( 'wcusage_uninstall_other_version_active' ) ) {
+  function wcusage_uninstall_other_version_active() {
+
+    if( !function_exists( 'is_plugin_active' ) ) {
+      require_once ABSPATH . 'wp-admin/includes/plugin.php';
+    }
+
+    return is_plugin_active( 'woo-coupon-usage/woo-coupon-usage.php' ) || is_plugin_active( 'woo-coupon-usage-pro/woo-coupon-usage.php' );
+
+  }
+}
+
+/**
  * Runs on uninstall to cleanup plugin data, if option is enabled.
  *
  */
@@ -22,7 +45,7 @@ if( !function_exists( 'wcu_fs_uninstall_cleanup' ) ) {
     }
 
     // Return if either plugin "woo-coupon-usage" or "woo-coupon-usage-pro" is active.
-    if( is_plugin_active( 'woo-coupon-usage/woo-coupon-usage.php' ) || is_plugin_active( 'woo-coupon-usage-pro/woo-coupon-usage-pro.php' ) ) {
+    if( wcusage_uninstall_other_version_active() ) {
       return;
     }
 

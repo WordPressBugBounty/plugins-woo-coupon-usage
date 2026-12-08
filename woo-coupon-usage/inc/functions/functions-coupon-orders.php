@@ -1136,7 +1136,7 @@ if( !function_exists( 'wcusage_convert_date_to_gmt' ) ) {
  * Shared by both branches of the order loop so the "Products" figures do not
  * depend on which branch an order took.
  *
- * The refunded quantities are collected into a map keyed by product ID in one
+ * The refunded quantities are collected into a map keyed by order line in one
  * pass. Walking every refund and every refund line for each order line, as this
  * used to, is O(items x refunds x refund lines) and re-reads the refund items
  * once per line item.
@@ -1158,26 +1158,19 @@ if( !function_exists( 'wcusage_tally_order_products' ) ) {
 			$list_of_products = array();
 		}
 
-		// Refunded quantity per product, gathered once for the whole order.
-		$refunded_by_product = array();
-		foreach ( $order->get_refunds() as $refund ) {
-			foreach ( $refund->get_items() as $refund_item ) {
-				$refund_product_id = $refund_item->get_product_id();
-				if ( ! isset( $refunded_by_product[ $refund_product_id ] ) ) {
-					$refunded_by_product[ $refund_product_id ] = 0;
-				}
-				$refunded_by_product[ $refund_product_id ] += abs( $refund_item->get_quantity() );
-			}
-		}
+		// Refunded quantity per line, gathered once for the whole order. Per line and
+		// not per product: two lines of one product (two sizes of a variable product)
+		// would otherwise each have the refunds of both taken off.
+		$refunded_lines = wcusage_get_order_refunded_lines( $order );
 
-		foreach ( $order->get_items() as $item ) {
+		foreach ( $order->get_items() as $item_id => $item ) {
 
 			$product_id = $item->get_product_id();
 			if ( ! $product_id ) {
 				$product_id = 0;
 			}
 
-			$refunded_quantity = isset( $refunded_by_product[ $item['product_id'] ] ) ? $refunded_by_product[ $item['product_id'] ] : 0;
+			$refunded_quantity = isset( $refunded_lines[ $item_id ] ) ? $refunded_lines[ $item_id ]['qty'] : 0;
 
 			$product_quantity = $item->get_quantity() - (float) $refunded_quantity;
 			if ( ! $product_quantity ) {

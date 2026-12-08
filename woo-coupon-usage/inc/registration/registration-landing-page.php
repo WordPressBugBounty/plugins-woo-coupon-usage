@@ -385,17 +385,22 @@ $page_content = '<!-- wp:group {"layout":{"type":"constrained","contentSize":"12
 
     <?php wcusage_enqueue_font_awesome(); ?>
 
+    <div class="wrap wcusage-admin-page">
+
     <?php do_action('wcusage_hook_dashboard_page_header', ''); ?>
 
-    <div class="wrap affiliate-page-generator-wrap">
-        
-        <h1><?php esc_html_e('Affiliate Program - Signup Promo Page Generator', 'woo-coupon-usage'); ?></h1>
+    <?php
+    wcusage_admin_page_title(
+        __( 'Affiliate Program - Signup Promo Page Generator', 'woo-coupon-usage' ),
+        esc_html__( 'This tool help you create a simple but effective custom signup promo page for your affiliate program.', 'woo-coupon-usage' )
+            . ' <a href="https://www.couponaffiliates.com/signup-promo-page/" target="_blank">' . esc_html__( 'Learn more.', 'woo-coupon-usage' ) . '</a>',
+        array( wcusage_admin_back_to_tools_action() )
+    );
+    ?>
 
-        <p style="font-size:10px; color:rgb(150, 150, 150);">(Currently only available in English.)</p>
+    <div class="affiliate-page-generator-wrap">
 
-        <p>
-            <?php esc_html_e('This tool help you create a simple but effective custom signup promo page for your affiliate program.', 'woo-coupon-usage'); ?> <a href="https://www.couponaffiliates.com/signup-promo-page/" target="_blank"><?php esc_html_e('Learn more.', 'woo-coupon-usage'); ?></a>
-        </p>
+        <p class="wcusage-tools-note"><span class="fa-solid fa-circle-info" aria-hidden="true"></span> (Currently only available in English.)</p>
 
         <p>
             <?php esc_html_e('The page is built with the default "Gutenberg" page builder, and will include important information about your affiliate program like commission rates, along with the registration form for users to sign up for your affiliate program. You can also set this page as the default registration page.', 'woo-coupon-usage'); ?>
@@ -405,7 +410,7 @@ $page_content = '<!-- wp:group {"layout":{"type":"constrained","contentSize":"12
         // If site does not use Gutenberg, show a warning message
         if (!function_exists('register_block_type')) {
             ?>
-            <div class="error">
+            <div class="error inline">
                 <p><?php esc_html_e('This tool requires WordPress 5.0 or higher with Gutenberg support.', 'woo-coupon-usage'); ?></p>
             </div>
             <?php
@@ -413,7 +418,7 @@ $page_content = '<!-- wp:group {"layout":{"type":"constrained","contentSize":"12
         // If disable gutenberg plugin is enabled, show a warning message
         if (is_plugin_active('disable-gutenberg/disable-gutenberg.php')) {
             ?>
-            <div class="error">
+            <div class="error inline">
                 <p><?php esc_html_e('This tool requires Gutenberg to be enabled. Please disable the "Disable Gutenberg" plugin or any other plugin that disables Gutenberg.', 'woo-coupon-usage'); ?></p>
             </div>
             <?php
@@ -423,7 +428,7 @@ $page_content = '<!-- wp:group {"layout":{"type":"constrained","contentSize":"12
             $view_url = get_permalink($page_id);
             $edit_url = get_edit_post_link($page_id, '');
             ?>
-            <div class="updated">
+            <div class="updated inline">
                 <p>Affiliate program promo page has been created successfully at: <a href="<?php echo esc_url($view_url); ?>" target="_blank"><?php echo esc_url($view_url); ?></a></p>
                 <p>
                     <a href="<?php echo esc_url($view_url); ?>" class="button" target="_blank"><?php esc_html_e('View Page', 'woo-coupon-usage'); ?></a>
@@ -438,7 +443,6 @@ $page_content = '<!-- wp:group {"layout":{"type":"constrained","contentSize":"12
             $view_url = get_permalink($existing_page_id);
             $edit_url = get_edit_post_link($existing_page_id, '');
             ?>
-            <br/>
             <h2><?php esc_html_e('Signup Promo Page', 'woo-coupon-usage'); ?></h2>
             <p><?php esc_html_e('Your Affiliate Program signup promo page has been created. You can update it or view it below.', 'woo-coupon-usage'); ?></p>
             <p><a href="<?php echo esc_url($view_url); ?>" target="_blank"><?php echo esc_url($view_url); ?></a></p>
@@ -449,7 +453,7 @@ $page_content = '<!-- wp:group {"layout":{"type":"constrained","contentSize":"12
             <?php
             if (isset($_POST['affiliate_page_submit'])) {
                 ?>
-                <div class="updated">
+                <div class="updated inline">
                     <p><?php esc_html_e('Affiliate Program page has been updated successfully.', 'woo-coupon-usage'); ?></p>
                 </div>
                 <?php
@@ -458,7 +462,6 @@ $page_content = '<!-- wp:group {"layout":{"type":"constrained","contentSize":"12
         ?>
 
         <?php if (($existing_page_id && $page_exists) || isset($_POST['affiliate_page_submit'])) { ?>
-        <br/>
         <h2><?php esc_html_e('Update Registration Page?', 'woo-coupon-usage'); ?></h2>
         <?php
         if ($existing_page_id == $wcusage_registration_page) {
@@ -491,8 +494,6 @@ $page_content = '<!-- wp:group {"layout":{"type":"constrained","contentSize":"12
         <?php } ?>
 
         <?php if ($existing_page_id && $page_exists || isset($_POST['affiliate_page_submit'])) { ?>
-        <br/>
-    
         <h2><?php esc_html_e('Generate New Promo Page', 'woo-coupon-usage'); ?></h2>
         <?php
         }
@@ -567,6 +568,8 @@ $page_content = '<!-- wp:group {"layout":{"type":"constrained","contentSize":"12
             <?php submit_button('Generate Signup Promo Page', 'primary', 'affiliate_page_submit'); ?>
             <?php } ?>
         </form>
+    </div>
+
     </div>
 
     <?php

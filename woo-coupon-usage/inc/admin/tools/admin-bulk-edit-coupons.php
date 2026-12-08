@@ -72,17 +72,23 @@ function wcusage_bulk_coupon_page() {
     <?php wcusage_enqueue_font_awesome(); ?>
 
     <div class="wrap wcusage-admin-page">
+
         <?php do_action('wcusage_hook_dashboard_page_header', ''); ?>
-    </div>
 
-    <div class="wrap wcusage-bulk-edit-coupons wcusage-tools">
+        <?php
+        wcusage_admin_page_title(
+            __( 'Bulk Edit: Coupon Settings', 'woo-coupon-usage' ),
+            esc_html__( 'Use this tool to bulk edit your coupon settings.', 'woo-coupon-usage' ),
+            array( wcusage_admin_back_to_tools_action() )
+        );
+        ?>
 
-        <h2><?php echo esc_html__('Bulk Edit: Coupon Settings', 'woo-coupon-usage'); ?></h2>
-        <p><?php echo esc_html__('Use this tool to bulk edit your coupon settings.', 'woo-coupon-usage'); ?></p>
-        <br/>
-        <button type="button" id="import-csv" class="button"><?php esc_html_e('Import CSV', 'woo-coupon-usage'); ?></button>
-        <button type="button" id="export-csv" class="button"><?php esc_html_e('Export CSV', 'woo-coupon-usage'); ?></button>
-        <br/><br/>
+    <div class="wcusage-bulk-edit-coupons wcusage-tools wcusage-page">
+
+        <div class="wcusage-tools-csv-buttons">
+            <button type="button" id="import-csv" class="button"><span class="fa-solid fa-file-import" aria-hidden="true"></span> <?php esc_html_e('Import CSV', 'woo-coupon-usage'); ?></button>
+            <button type="button" id="export-csv" class="button"><span class="fa-solid fa-file-export" aria-hidden="true"></span> <?php esc_html_e('Export CSV', 'woo-coupon-usage'); ?></button>
+        </div>
         <form id="bulk-coupon-form" method="POST">
             <input type="hidden" name="action" value="update_coupons">
             <input type="hidden" name="_wpnonce" value="<?php echo esc_html($nonce); ?>">
@@ -103,13 +109,12 @@ function wcusage_bulk_coupon_page() {
                     <?php wcusage_bulk_coupon_fields(); ?>
                 </table>
             </div>
-            <br/>
-            <p><span id="spinner" style="display: none; font-size: 20px; color: green;"><i class="fas fa-spinner fa-spin"></i> Updating... <span id="progress">0/0</span></span></p>
+            <p><span id="spinner" style="display: none; font-size: 20px; color: green;"><i class="fas fa-spinner fa-spin"></i> Updating... <span id="progress">0/0</span></span>
             <span id="update-progress"></span></p>
-            <p><input type="button" value="Update Coupons" id="update-coupons-button" class="button button-primary" style="margin-bottom: 20px;"></p>
-            <br/><br/>
-            <p><a href="<?php echo esc_url(admin_url('admin.php?page=wcusage_tools')); ?>">Go back to tools ></a></p>
+            <p style="margin-bottom: 0;"><input type="button" value="<?php echo esc_attr__( 'Update Coupons', 'woo-coupon-usage' ); ?>" id="update-coupons-button" class="button button-primary"></p>
         </form>
+    </div>
+
     </div>
 
     <script type="text/javascript">

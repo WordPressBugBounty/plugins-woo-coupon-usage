@@ -42,19 +42,25 @@ function wcusage_bulk_assign_rates_page() {
     $nonce = wp_create_nonce('bulk_assign_rates');
     ?>
 
+    <?php wcusage_enqueue_font_awesome(); ?>
+
     <div class="wrap wcusage-admin-page">
+
         <?php do_action('wcusage_hook_dashboard_page_header', ''); ?>
-    </div>
 
-    <div class="wrap wcusage-tools">
+        <?php
+        wcusage_admin_page_title(
+            __( 'Bulk Assign: Per-Affiliate Product Rates', 'woo-coupon-usage' ),
+            esc_html__( 'Bulk assign per-product commission rates, on a per-affiliate basis. Any existing rates will also be updated.', 'woo-coupon-usage' ),
+            array( wcusage_admin_back_to_tools_action() )
+        );
+        ?>
 
-        <h2><?php echo esc_html__('Bulk Assign: Per-Affiliate Product Rates', 'woo-coupon-usage'); ?></h2>
-        <p></p>
-        <p><?php echo esc_html__('Bulk assign per-product commission rates, on a per-affiliate basis. Any existing rates will also be updated.', 'woo-coupon-usage'); ?></p>
+    <div class="wcusage-tools wcusage-page">
+
         <form id="bulk-assign-coupon-form" method="POST">
             <input type="hidden" name="action" value="assign_rates">
             <input type="hidden" name="_wpnonce" value="<?php echo esc_html($nonce); ?>">
-            <br />
             <div class="wcu-scrollable-table">
                 <table id="wcusage-tools-rows" style="margin: 0;">
                     <tr style="text-align: left;">
@@ -66,13 +72,13 @@ function wcusage_bulk_assign_rates_page() {
                     </tr>
                     <?php wcusage_bulk_assign_rates_fields(); ?>
                 </table>
-                <br />
-                <button type="button" id="add-row">Add New +</button>
+                <button type="button" id="add-row" class="button"><span class="fa-solid fa-plus" aria-hidden="true"></span> <?php echo esc_html__( 'Add New', 'woo-coupon-usage' ); ?></button>
             </div>
-            <br /><br />
-            <input type="submit" value="Update Rates" id="wcusage-submit" class="button button-primary">
+            <input type="submit" value="<?php echo esc_attr__( 'Update Rates', 'woo-coupon-usage' ); ?>" id="wcusage-submit" class="button button-primary">
         </form>
         <div id="wcusage-messages"></div>
+    </div>
+
     </div>
     <?php
 }

@@ -95,6 +95,18 @@ function wcusage_tools_page_sections() {
         ),
     );
 
+    // Its screen is only registered while unpaid commission is tracked, so it is
+    // left out otherwise (and shown locked, like the other PRO tools, without PRO).
+    if ( ! $premium || ( function_exists( 'wcusage_refund_corrections_available' ) && wcusage_refund_corrections_available() ) ) {
+        $bulk[] = array(
+            'title' => __( 'Bulk Correct: Commission on Refunded Orders', 'woo-coupon-usage' ),
+            'desc'  => __( 'Find orders that were granted more commission than they are now worth after refunds, preview the corrections, and deduct the difference from unpaid commission.', 'woo-coupon-usage' ),
+            'icon'  => 'fa-solid fa-scale-balanced',
+            'url'   => admin_url( 'admin.php?page=wcusage-refund-corrections' ),
+            'pro'   => true,
+        );
+    }
+
     // Data & Reporting.
     $data = array(
         array(
